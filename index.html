@@ -818,13 +818,15 @@ function hiDraw(turned){const B=$('#hi'),b=B.lastElementChild,i=H.i;B.scrollTop=
   if(!i||last)setTimeout(()=>{if(H?.i===i)WANG.set($('#hi .hv'),'calm')},2400);
   (b.querySelector('.hn .pri')||b.querySelector('.h11 button')).focus({preventScroll:true})}
 /* музыка: народная мелодия 茉莉花, исполнение посчитано программой (app-source/hi/music.py). Играет тихо и по кругу; пока 王老 говорит, ещё тише */
-const hiOff={v:false,m:false};let hiM=null,hiVol=0;const hiFetch=()=>fetch('audio/hi-music.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>{delete hiBuf.music});
-function hiFade(to,then){clearInterval(hiVol);if(!hiM)return;hiVol=setInterval(()=>{const v=hiM.volume,d=to-v;if(Math.abs(d)<.04){hiM.volume=to;clearInterval(hiVol);then?.();return}hiM.volume=v+Math.sign(d)*.03},40)}
+const hiOff={v:false,m:false};let hiM=null,hiVol=0;/* iPhone и iPad не дают странице менять громкость: там берём готовую тихую запись, а глушим только паузой */
+const hiMute=(()=>{const a=new Audio();a.volume=.5;return a.volume!==.5||/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)})();let hiV=0;
+const hiFetch=()=>fetch(hiMute?'audio/hi-music-q.mp3':'audio/hi-music.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>{delete hiBuf.music});
+function hiFade(to,then){clearInterval(hiVol);if(!hiM)return;if(hiMute){then?.();return}hiVol=setInterval(()=>{const d=to-hiV;if(Math.abs(d)<.04){hiM.volume=hiV=to;clearInterval(hiVol);then?.();return}hiM.volume=hiV+=Math.sign(d)*.03},40)}
 function hiMusic(){if(!H||hiOff.m){hiFade(0,()=>hiM.pause());return}
   /* телефон разрешает музыку только во время нажатия: сразу запускаем тишину, потом подставляем запись */
   if(!hiM){hiM=new Audio(still.u??=still());hiM.loop=true;hiM.volume=0}
-  hiM.play().catch(()=>{});(hiBuf.music??=hiFetch()).then(u=>{if(!u||!H||hiOff.m)return;if(hiM.src!==u)hiM.src=u;return hiM.play().then(()=>hiFade($('#hi .talk')?.45:.9))}).catch(()=>{})}
-document.addEventListener('visibilitychange',()=>{if(!hiM||!H||hiOff.m)return;document.hidden?hiM.pause():hiM.play().catch(()=>{})});
+  hiM.play().catch(()=>{});(hiBuf.music??=hiFetch()).then(u=>{if(!u||!H||hiOff.m)return;if(hiM.src!==u)hiM.src=u;return hiM.play().then(()=>{if(!H||hiOff.m)return hiM.pause();hiFade($('#hi .talk')?.45:.9)})}).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(!hiM)return;if(document.hidden)hiM.pause();else if(H&&!hiOff.m)hiM.play().catch(()=>{})});
 const hiTalk=o=>{$('#hi .hv .wl')?.classList.toggle('talk',o);if(hiM&&H&&!hiOff.m&&!hiM.paused&&hiM.currentTime)hiFade(o?.45:.9)};
 /* телефон разрешает звук только прямо во время нажатия, поэтому проигрыватель будим сразу, а запись догружаем */
 function hiWake(){if(touch.matches)try{wake1()}catch{}try{ctx??=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch{}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}}
