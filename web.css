@@ -8,5 +8,6 @@
 #swh li:before{content:counter(n);position:absolute;left:14px;top:11px;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font:700 16px/28px var(--cond);text-align:center}
 #swh .n{font-size:14px;color:var(--mute)}
 #swh button{color:var(--red);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-#swo button{border:2px solid var(--red);color:var(--red);background:#fff;font-weight:600;width:100%}
+#swo button,#swm button{border:2px solid var(--red);color:var(--red);background:#fff;font-weight:600;width:100%}
+#swm button+button{margin-top:8px}
 #swo button:disabled{opacity:.6}
