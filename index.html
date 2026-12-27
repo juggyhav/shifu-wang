@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Shifu Wang</title>
+<meta name="claude:search" content="Приложение для изучения китайского языка по карточкам: слова HSK по уровням и по главам учебника, раздел «Повторить» на каждом уровне, прогресс в процентах и свои разделы. Для HSK 1 и HSK 2 есть карточки-схемы, практика «вставь пропущенный иероглиф» и объяснения грамматики. Человек смотрит на иероглиф, вспоминает перевод, открывает карточку и сам отмечает: не помню, помню или выучил. Интерфейс и переводы на русском или английском. Белый фон, чёрные иероглифы, красный цвет и движущиеся рисунки Китая: Храм Неба, Великая стена, пагоды, фонарики, панда, танец дракона. Похоже на Anki, флеш-карточки, flashcards, тренажёр иероглифов.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shifu Wang"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="web.css"><script src="web.js"></script><script src="android.js"></script>
+<link rel="stylesheet" href="scenes.css">
+<link rel="stylesheet" href="wang.css">
+<link rel="stylesheet" href="hi.css">
+<link rel="stylesheet" href="read.css">
+<style>
+/* Вид как у карточек-схем: всегда белый фон, чёрные иероглифы, один красный цвет */
+:root{color-scheme:light;--good:#22733f;--bg:#fff;--ink:#1b1d22;--mute:#555b66;--line:#ead3d0;--red:#b3261e;--tint:#fbeeec;--soft:#e3a29c;--err:#b3261e;--sh:300px;
+--han:"LXGW WenKai","Noto Sans SC","Kaiti SC","KaiTi","PingFang SC","Microsoft YaHei",sans-serif;--pin:"Fira Sans",sans-serif;--cond:"Fira Sans Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Fira Sans",system-ui,sans-serif;display:grid;grid-template-columns:276px minmax(0,1fr);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:10px;padding:8px 14px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.han{font-family:var(--han);font-weight:700}
+.pin{font-family:var(--pin)}
+nav{border-right:2px solid var(--red);overflow-y:auto;padding:0 12px 24px;display:flex;flex-direction:column;gap:2px;background:#fff}
+nav h1{font:700 25px/1.05 var(--cond);margin:0 6px 8px;height:112px;flex:none;display:flex;align-items:flex-end;padding:0 0 12px 58px;position:relative}
+nav h1 small{display:block;font:500 14px/1.2 var(--cond);opacity:.7;margin-top:4px}
+nav h1 svg{position:absolute;left:0;top:-14px;width:46px;height:auto;transform-origin:50% 0}
+nav h2{font:600 18px var(--cond);color:var(--red);margin:18px 10px 4px}
+nav button{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;text-align:left;width:100%;padding:6px 10px;font-weight:500;flex:none}
+nav button:hover{background:var(--tint)}
+nav button[aria-current=page]{background:var(--red);color:#fff}
+nav .han{font-size:19px;line-height:1;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center}
+nav [aria-current=page] .han{background:#fff;color:var(--red)}
+nav button.ch{padding-left:22px;font:500 15.5px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+nav button.ch .han{font:600 14px "Fira Sans",sans-serif;width:26px;height:26px;margin:auto;background:none;border:2px solid var(--red);color:var(--red)}
+nav button.ch[aria-current=page] .han{background:#fff;border-color:#fff}
+nav .lv{position:relative;flex:none}nav .lv>button:first-child{padding-right:52px}
+nav .lv .arr{position:absolute;right:0;top:0;height:100%;width:46px;padding:0;display:grid;grid-template-columns:1fr;place-items:center;color:var(--red)}
+nav .arr svg{width:20px;height:20px}nav .arr[aria-expanded=true] svg{transform:rotate(180deg)}
+nav .lv [aria-current=page]+.arr{color:#fff}nav .lv [aria-current=page]+.arr:hover{background:#8f1d16}
+nav em{font:500 13px "Fira Sans",sans-serif;color:var(--mute)}nav [aria-current=page] em{color:#fff}
+nav .ln{grid-column:2/-1;height:4px;border-radius:2px;background:#f3d9d6;margin-top:-6px;overflow:hidden}nav .ln i{display:block;height:100%;background:var(--red);border-radius:2px}nav [aria-current=page] .ln{background:#ffffff59}nav [aria-current=page] .ln i{background:#fff}
+nav .han svg{width:19px;height:19px}nav button.ch.rep{font:500 16px "Fira Sans",sans-serif;color:var(--red)}nav button.ch.rep[aria-current=page]{color:#fff}nav button.ch.rep .han{font-size:16px;background:var(--red);color:#fff}nav button.ch.rep[aria-current=page] .han{background:#fff;color:var(--red)}
+nav span.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topics{display:grid;grid-template-rows:0fr;flex:none;margin-top:-2px}.topics.on{grid-template-rows:1fr}
+.topics>div{overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:2px;opacity:0}.topics>div>*{flex:none}.topics>div::before{content:""}.topics.on>div{opacity:1}
+.topics :focus-visible,nav :focus-visible{outline-offset:-3px}
+.ghost{position:fixed;overflow:hidden;pointer-events:none;z-index:1}.ghost>*{position:absolute;margin:0!important}
+main{overflow-y:auto;overflow-x:hidden;padding:0 clamp(16px,4vw,56px) 60px;position:relative}
+main>section{max-width:1080px;margin:auto;position:relative}
+.hd{height:calc(var(--sh) + 24px);padding-top:34px;width:min(46%,480px)}
+h2.t{font:700 clamp(34px,3.4vw,46px)/1.06 var(--cond),"Noto Sans SC";margin:0 0 8px;overflow-wrap:anywhere}
+h2.t span{display:block;font:700 clamp(25px,2.5vw,33px)/1.25 var(--han);margin-top:8px}
+h2.t span.ru{font-family:var(--cond);color:var(--red)}
+.sub{color:var(--mute);margin:0 0 20px;max-width:65ch}
+.pri{background:var(--red);color:#fff;font-weight:600;padding:10px 24px}
+.pri:hover{background:#8f1d16}
+.sec{border:2px solid var(--red);background:#fff;color:var(--red);font-weight:500}
+.sec:hover{background:var(--tint)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bar{height:12px;border-radius:6px;background:var(--tint);display:flex;overflow:hidden;margin:0 0 10px}
+.bar i{background:var(--red)}.bar i+i{background:var(--soft)}
+.pc{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-bottom:12px}.pc>b{font:700 40px/1 var(--cond);color:var(--red)}.pc .bar{margin:0;height:16px;border-radius:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:2px solid var(--red);border-radius:14px}.seg button{font-weight:600;color:var(--ink)}.seg button:hover{background:var(--tint)}.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+div.f{display:grid;gap:6px;font-size:15px;color:var(--mute)}
+li.w .st.s0{color:var(--red);font-weight:500}li.w .st.s2{color:var(--ink);font-weight:500}
+.chk span{width:26px;height:26px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center;color:var(--soft)}.chk span svg{width:17px}.chk:hover span{border-color:var(--red);color:var(--red)}.chk[aria-pressed=true] span{background:var(--red);border-color:var(--red);color:#fff}
+.nums{display:flex;gap:32px;flex-wrap:wrap;margin:0 0 22px;color:var(--mute)}
+.nums b{color:var(--ink);font:700 32px/1.05 var(--cond);display:block}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select,textarea{background:#fff;border:2px solid var(--line);border-radius:10px;min-height:46px;padding:8px 12px;font-size:16px;color:var(--ink);width:100%}
+input:hover,select:hover,textarea:hover{border-color:var(--soft)}
+.tools{margin:28px 0 6px;display:flex;gap:10px;align-items:end}
+.tools label{flex:1}
+ul{list-style:none;margin:0;padding:0}
+li.w{display:grid;grid-template-columns:minmax(90px,170px) minmax(100px,190px) 1fr auto auto;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+li.w .han{font-size:31px;line-height:1.25}
+li.w .pin{color:var(--red);font-weight:500;font-size:17px}
+li.w .st{font-size:14px;color:var(--mute);white-space:nowrap}
+.ico{width:44px;padding:0;display:grid;place-items:center;border-radius:50%}
+.ico:hover{background:var(--tint);color:var(--red)}.ico svg{width:21px}
+#back{position:fixed;inset:0;z-index:4;background:#fff;opacity:0;visibility:hidden;--sh:min(30vh,260px)}#back.on{opacity:1;visibility:visible}
+#back .scn{top:auto;bottom:0;border-bottom-width:8px}#back .cap{top:auto;bottom:14px;right:auto;left:20px}#back .sun{top:6%}#back .bld{right:16px}#back .bld.edge{right:0}
+#back .lt{position:absolute;top:-10px;width:clamp(54px,6vw,84px);transform-origin:50% 0}#back .lt.a{left:5vw}#back .lt.b{right:5vw}#back .lt.c{left:calc(5vw + clamp(54px,7vw,104px));width:clamp(40px,4.4vw,60px)}#back .lt.d{right:calc(5vw + clamp(54px,7vw,104px));width:clamp(40px,4.4vw,60px)}
+#back .lt svg{display:block;width:100%}
+#study{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:16px clamp(16px,4vw,48px) 22px;z-index:5;overflow-y:auto}
+#study>*{position:relative}
+#study .top{display:flex;align-items:center;gap:16px;width:min(100%,860px,64vw);margin:auto}
+#study .top button{border:2px solid var(--red);background:#fff;color:var(--red);font-weight:500}#study .top button:hover{background:var(--tint)}
+#study .top .bar{flex:1;margin:0}
+#study .modes{display:flex;justify-content:center;gap:4px;width:max-content;max-width:100%;margin:12px auto 0;padding:4px;border-radius:14px;border:2px solid var(--red);background:#fff}#study .modes button{padding:8px 18px;font-weight:600}#study .modes button:hover{background:var(--tint)}#study .modes button[aria-pressed=true]{background:var(--red);color:#fff}
+#cardBox{place-self:center;width:min(100%,860px);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:16px;padding:16px 0 10px}
+#card{--h:clamp(210px,43vh,370px);width:100%;display:grid;justify-items:center;cursor:pointer;text-align:center;min-height:calc(var(--h) + 62px);align-content:start}
+.ring{position:relative;min-width:var(--h);height:var(--h);max-width:100%;border:7px solid var(--red);border-radius:999px;background:#fff;box-shadow:0 0 0 5px #fff,0 0 0 7px var(--red);margin:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 calc(var(--h)*.11) calc(var(--h)*.05)}
+.ring>svg{position:absolute;inset:0;width:100%;height:100%;border-radius:999px;overflow:hidden}.ring>svg path{stroke:var(--red);stroke-width:1.5;stroke-dasharray:7 7;opacity:.22}
+.ring>div{position:relative}
+.cells{--s:min(calc(var(--h)*var(--k)),calc((min(100vw,900px) - 120px)/var(--n)));font:700 var(--s)/1.12 var(--han);white-space:nowrap}
+#card .pin{color:var(--red);font-weight:600;font-size:clamp(25px,calc(var(--h)*.105),38px);line-height:1.15}#card .ring>.pin:first-of-type{font-size:clamp(34px,calc(var(--h)*.17),60px);overflow-wrap:anywhere}
+#card .ru{position:relative;background:var(--red);color:#fff;font:600 21px/1.2 var(--cond);padding:9px 20px 11px;border-radius:10px;max-width:min(100%,38ch);overflow-wrap:anywhere;margin-top:-24px;box-shadow:0 0 0 4px #fff}
+#card .ring .ru{background:none;color:var(--ink);font-size:clamp(21px,calc(var(--h)*.085),31px);box-shadow:none;margin:0;padding:0;max-width:17ch;max-height:80%;overflow-y:auto}
+#card .ring .ru.long{font-size:clamp(16px,calc(var(--h)*.062),22px);max-width:27ch}
+#card .ask{color:var(--mute);background:#fff;border-radius:8px;padding:1px 10px;margin-top:8px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,560px)}
+.ans button{font-weight:600;font-size:18px;min-height:56px;background:#fff;border:2px solid var(--red);color:var(--red)}.ans button:hover{background:var(--tint)}
+.ans.three{grid-template-columns:repeat(3,1fr);width:min(100%,640px)}
+.ans.three button:nth-child(2){background:var(--red);color:#fff}.ans.three button:nth-child(2):hover{background:#8f1d16}.ans.three button:nth-child(3){background:var(--ink);border-color:var(--ink);color:#fff}.ans.three button:nth-child(3):hover{background:#3a3d45}
+.ans:not(.three) button:last-child{background:var(--red);color:#fff}.ans:not(.three) button:last-child:hover{background:#8f1d16}
+kbd{font:500 13px "Fira Sans",sans-serif;opacity:.75;margin-left:8px}
+#study .foot{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}#study .foot button{background:#fff;border:2px solid var(--line);font-weight:500}#study .foot button:hover{border-color:var(--red)}
+.done{text-align:center}.done h2{font:700 44px/1.05 var(--cond);margin:0 0 8px}.done>div{background:#fff;border:2px solid var(--red);border-radius:16px;padding:26px 30px}
+.done ul{margin:18px 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:34vh;overflow-y:auto}.done li{background:var(--tint);border-radius:10px;padding:6px 14px}
+dialog{border:2px solid var(--red);border-radius:14px;background:#fff;color:var(--ink);padding:26px;width:min(94vw,520px)}
+dialog::backdrop{background:#1b1d2299}
+dialog h2{margin:0 0 14px;font:700 26px/1.1 var(--cond)}dialog form{display:grid;gap:14px}
+.note{color:var(--mute);font-size:14px;margin:0}
+.err{color:var(--err);margin:0}
+#msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 18px;z-index:9;max-width:92vw}
+@media(max-width:1100px){.hd{width:42%}.cap{font-size:13px}}
+@media(max-width:760px){:root{--sh:190px}
+.hd{height:auto;width:auto;padding-top:calc(var(--sh) + 18px)}.sun{width:52px;right:5%}.bld{right:50%;transform:translateX(50%)}.bld.edge{right:0;transform:none}
+li.w{grid-template-columns:1fr auto auto;gap:2px 8px}li.w .ru{grid-column:1/-1;grid-row:3}li.w .pin{grid-column:1/-1;grid-row:2}li.w .st{display:none}kbd{display:none}
+#back{--sh:min(18vh,150px)}#back .bld{right:50%}#back .bld.edge{right:0}.nums{display:grid;grid-template-columns:auto auto auto auto;gap:8px 14px;font-size:14px}.nums b{font-size:28px}#back .cap,#back .lt.c,#back .lt.d,#back .sun{display:none}#back .lt{width:34px;top:44px}#back .lt.a{left:6px}#back .lt.b{right:6px}
+#study{padding-bottom:calc(min(18vh,150px)*.75)}#card{--h:clamp(190px,36vh,300px)}#study .modes button{padding:8px 13px}#study .top{width:100%}.ans.three{gap:7px}.ans.three button{font-size:16px;padding:8px 4px;line-height:1.15}.chk+.ico{margin-left:0}}
+/* меню: на широком экране стоит слева и убирается кнопкой, на планшете и телефоне выезжает поверх страницы */
+body{height:100vh;height:100dvh;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+nav{width:276px;grid-row:1/3;grid-column:1;overscroll-behavior:contain;position:relative}main{grid-column:2;grid-row:2}
+#bar{grid-column:2;grid-row:1;display:none;align-items:center;gap:6px;padding:4px 14px 4px 8px;border-bottom:2px solid var(--red);background:#fff;min-height:54px}
+body.nonav #bar{display:flex}body.nonav nav{margin-left:-276px}
+#bar button,#navx{width:46px;height:46px;padding:0;display:grid;place-items:center;color:var(--red);flex:none}#bar button:hover,#navx:hover{background:var(--tint)}#bar svg,#navx svg{width:26px;height:26px}
+#bar b{font:700 20px/1.15 var(--cond);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#navx{position:absolute;right:8px;top:8px;z-index:1}
+#shade{position:fixed;inset:0;z-index:7;background:#1b1d2280;opacity:0;visibility:hidden}
+@media(max-width:1100px){#bar{display:flex}body.nonav nav,nav{position:fixed;z-index:8;left:0;top:0;bottom:0;margin:0;width:min(320px,86vw);transform:translateX(-102%);visibility:hidden;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+body.menu nav{transform:none;visibility:visible;box-shadow:0 0 40px #1b1d2255}body.menu #shade{opacity:1;visibility:visible}nav button{min-height:50px}}
+@media(min-width:761px) and (max-width:1100px){li.w{grid-template-columns:104px 104px minmax(0,1fr) auto auto}}
+@media(max-height:480px) and (min-width:761px){:root{--sh:215px}.hd{padding-top:16px}}
+/* касание пальцем: подсветка не залипает на кнопке, подсказок клавиш нет */
+html{-webkit-tap-highlight-color:transparent}button,summary{touch-action:manipulation}
+@media(hover:none){kbd{display:none}.opts button:not([disabled]):hover,.ans button:hover,nav button:not([aria-current]):hover,.sec:hover,.cardsg button:hover,.ico:hover{background-color:#fff}.opts button:not([disabled]):active,nav button:not([aria-current]):active,.sec:active{background-color:var(--tint)}.ans.three button:nth-child(2):hover,.ans:not(.three) button:last-child:hover,.pri:hover{background:var(--red)}.ans.three button:nth-child(3):hover{background:var(--ink)}}
+@media(prefers-reduced-motion:no-preference){nav{transition:margin-left .34s cubic-bezier(.3,.7,.2,1)}#shade{transition:opacity .28s ease,visibility .28s}}
+@media(max-width:1100px) and (prefers-reduced-motion:no-preference){nav{transition:transform .32s cubic-bezier(.3,.7,.2,1),visibility .32s}}
+@media(max-height:560px){#back .scn{display:none}#study{padding-bottom:16px}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .35s ease}
+button,.ico,input,select{transition:background-color .2s ease,color .2s ease,border-color .2s ease,filter .2s ease}
+.topics{transition:grid-template-rows .34s cubic-bezier(.3,.7,.2,1),grid-template-columns .34s cubic-bezier(.3,.7,.2,1)}.topics>div{transition:opacity .28s ease}
+nav .arr svg{transition:transform .34s cubic-bezier(.3,.7,.2,1)}
+dialog[open]{animation:rise .24s cubic-bezier(.2,.7,.2,1)}dialog[open]::backdrop{animation:fade .24s ease}
+#msg{animation:fade .2s ease}
+.lt,nav h1 svg{animation:sway 3.4s ease-in-out infinite alternate}.lt.b{animation-delay:-1.3s}.lt.c{animation-delay:-2.1s}.lt.d{animation-delay:-.6s}#back{transition:opacity .35s ease,visibility .35s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes fade{from{opacity:0}}}
+/* карточки-схемы, практика, грамматика */
+nav button.ch.sec-i{font:500 16px "Fira Sans",sans-serif}nav button.ch.sec-i .han svg{width:16px;height:16px}
+.go3{margin:-6px 0 20px}.go3 button{display:flex;align-items:center;gap:8px}.go3 svg{width:19px;height:19px}
+h3.g{font:700 24px/1.1 var(--cond);color:var(--red);margin:30px 0 12px}
+.cardsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:16px}
+.cardsg button{padding:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;background:#fff;display:block;width:100%}.cardsg button:hover{border-color:var(--red)}
+.cardsg .im{display:block;aspect-ratio:400/283;background-size:500% auto;background-repeat:no-repeat;border-bottom:1px solid var(--line)}
+.cardsg .cp{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;padding:8px 12px 10px}.cardsg .cp .han{font-size:25px;line-height:1.2;white-space:nowrap}.cardsg .cp span:nth-child(2){color:var(--mute);font-size:14.5px;line-height:1.2;overflow-wrap:anywhere}
+.lst{display:grid;gap:0}.lst li{display:grid;grid-template-columns:minmax(0,1fr) 120px 74px auto;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}.lst .bar{margin:0;height:8px}.lst .n{color:var(--mute);font-size:14.5px;white-space:nowrap}
+.gr{border:2px solid var(--line);border-radius:12px;margin:0 0 10px;background:#fff}.gr[open]{border-color:var(--red)}
+.gr summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:34px minmax(0,1fr) auto 22px;gap:14px;align-items:center;padding:11px 16px;font-weight:600;font-size:18px;border-radius:10px}.gr summary::-webkit-details-marker{display:none}.gr summary:hover{background:var(--tint)}
+.gr summary b{width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:15px}.gr summary .han{color:var(--red);font-size:22px;white-space:nowrap}.gr summary svg{width:20px;color:var(--red);transition:transform .3s ease}.gr[open] summary svg{transform:rotate(180deg)}
+.gb{padding:4px 18px 18px 64px}.gb>p{margin:0 0 14px;max-width:68ch}
+.fm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;color:var(--mute)}.fm span{background:var(--ink);color:#fff;border-radius:7px;padding:3px 10px;font-weight:500}.fm span.k{background:var(--red);font-family:var(--han);font-size:19px;line-height:1.3}
+.exs li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.exs .han{font-size:25px;line-height:1.3}.exs .pin{color:var(--red);font-weight:500;margin-left:10px}.exs .tr{display:block;color:var(--mute)}.exs li:last-child{border:0}
+.oops{background:var(--tint);border-radius:10px;padding:12px 16px;margin:12px 0 16px;display:grid;gap:4px}.oops .han{font-size:23px;line-height:1.35}.oops .bad{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--red)}
+.ex{place-self:center;width:min(100%,820px);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:18px;padding:16px 0 10px;text-align:center}
+.ex .box{width:100%;background:#fff;border:5px solid var(--red);border-radius:26px;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--red);padding:30px 26px 26px;min-height:216px;display:grid;align-content:center;gap:10px;margin:6px}
+.ex .z{font:700 clamp(29px,4.3vw,48px)/1.42 var(--han);margin:0;overflow-wrap:anywhere;text-wrap:balance}.ex .z u{display:inline-block;min-width:1.9em;text-decoration:none;border-bottom:4px solid var(--red);line-height:1.15;margin:0 .12em;color:transparent}.ex .z u.ok{color:var(--good);border-color:var(--good)}
+.ex .box .pin{color:var(--red);font-weight:500;font-size:20px;margin:0}.ex .tr{margin:0;font-size:19px}.ex .how,.ex .res{background:#fff;border-radius:9px;padding:2px 14px}.ex .how{margin:0;color:var(--mute)}
+.ex .res{margin:0;font-weight:600;font-size:19px}.res.ok{color:var(--good)}.res.no{color:var(--red)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,640px)}.opts button{background:#fff;border:2px solid var(--red);font:700 27px/1.15 var(--han);min-height:66px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.opts button:not([disabled]):hover{background:var(--tint)}.opts small{font:500 15px "Fira Sans",sans-serif;color:var(--mute)}
+.opts button[disabled]{border-color:var(--line);color:var(--mute);cursor:default;opacity:1}.opts button.ok{border-color:var(--good);background:var(--good);color:#fff}.opts button.no{border-color:var(--red);color:var(--red);text-decoration:line-through}.opts .ok small{color:#fff}
+.nx{width:min(100%,640px);display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.nx .pri{min-width:200px;min-height:54px;font-size:18px}.nx .sec{background:#fff}
+#study .foot button[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+#big{width:min(97vw,1500px);max-width:none;max-height:96vh;padding:14px}#big.txt{width:min(94vw,820px);padding:22px}#big .bt{display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap}#big .bt h2{margin:0;flex:1;min-width:120px;font-size:24px}#big .bt h2 .han{color:var(--red)}
+#big .pic{overflow:auto;border-radius:8px;text-align:center}#big .pic{touch-action:pan-x pan-y;overscroll-behavior:contain}#big .cd{width:100%;height:auto;margin:auto;overflow:hidden;cursor:zoom-in}#big .pic.z .cd{cursor:zoom-out}#big .gb{padding:0}
+/* ключи */
+nav [data-go=keys] .nm{white-space:normal;line-height:1.15}
+.ky{display:grid;grid-template-columns:132px minmax(0,1fr);gap:22px;border:2px solid var(--line);border-radius:14px;padding:18px 22px;margin:0 0 14px;background:#fff}
+.kg{display:grid;justify-items:center;align-content:start;gap:6px}.kg .han{font:700 84px/1.15 var(--han);width:128px;text-align:center;border:3px solid var(--red);border-radius:14px;padding:8px 0}
+.kb h3{font:700 26px/1.15 var(--cond);margin:0 0 4px}.kb h3 .pin{color:var(--red);font:500 20px "Fira Sans",sans-serif;margin-left:6px}.kb>p{margin:0 0 10px;max-width:68ch}.kf{font-size:20px;color:var(--ink)}
+.exs.kx li{grid-template-columns:44px auto minmax(0,1fr);gap:4px 14px}.kx .kh{font-size:42px;line-height:1.2}.kx .pin{margin:0 6px 0 0}
+.kl{display:flex;gap:12px;align-items:baseline}.kl button{padding:4px 8px;margin-left:-8px;min-height:0;font:inherit;color:inherit;text-align:left}.kl button:hover{background:var(--tint)}.kl em{font:500 15px "Fira Sans",sans-serif;color:var(--mute)}
+.kt{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}.kt button{border:2px solid var(--line);background:#fff;padding:6px 4px 8px;display:grid;justify-items:center;align-content:start;gap:2px}.kt button:hover{border-color:var(--red)}.kt .han{font-size:36px;line-height:1.2}.kt small{color:var(--mute);font-size:13px;line-height:1.15;overflow-wrap:anywhere;text-align:center}
+.kq .z{font-size:clamp(46px,8vh,76px);line-height:1.2}.kf2{color:var(--mute);margin-left:.35em;font-weight:500}.opts button.ok .kf2{color:#fff}.opts.tx button{font:600 19px/1.2 "Fira Sans",sans-serif}.kq .why{color:var(--mute);font-size:17px}
+#big .ky{border:0;padding:0;margin:0}
+@media(max-width:760px){.ky{grid-template-columns:minmax(0,1fr);gap:10px;padding:14px}.kg{grid-template-columns:auto auto;justify-content:start;align-items:center;gap:12px}.kg .han{font-size:58px;width:92px}.exs.kx li{gap:4px 8px}.kx .kh{font-size:36px}.exs.kx .pin{display:inline}.kt{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}}
+@media(max-width:760px){.lst li{grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px}.lst .bar{display:none}.gr summary{grid-template-columns:32px minmax(0,1fr) 20px;gap:10px;padding:10px 12px;font-size:17px}.gr summary i{display:none}.gr summary .han{grid-column:2;grid-row:2;white-space:normal}.gb{padding:4px 14px 16px}.cardsg{grid-template-columns:1fr 1fr;gap:10px}.ex .box{padding:20px 14px;min-height:170px}.opts button{font-size:23px;min-height:58px}.exs .pin{display:block;margin:0}.ex{gap:14px}}
+.ko body{word-break:keep-all;overflow-wrap:break-word}.ko [lang=zh-CN]{word-break:normal}
+</style></head><body>
+<div id="bar"><button data-act="menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg></button><b></b></div>
+<nav id="nav" aria-label="Разделы"><button id="navx" data-act="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6l-6 6 6 6M19 6l-6 6 6 6"/></svg></button><div id="navl" style="display:contents"></div></nav>
+<main><div id="scene" class="scn" aria-hidden="true"></div><section id="page"><h2 class="t">Shifu Wang</h2><p class="sub">Загружаю слова…</p></section><div id="wang-n" data-act="wang"></div><div id="wang-m" data-act="wang"></div></main>
+<div id="shade" data-act="menu"></div>
+<div id="back" aria-hidden="true"></div>
+<div id="study" hidden></div>
+<div id="wang-s"></div>
+<div id="hi" role="dialog" aria-modal="true" hidden></div>
+<dialog id="dlg"></dialog>
+<dialog id="big"></dialog>
+<div id="msg" role="status" hidden></div>
+<script src="scenes.js"></script>
+<script src="cards.js"></script>
+<script src="wang.js"></script>
+<script src="hi.js"></script>
+<script>
+{
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),$=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LV=[['1','一'],['2','二'],['3','三'],['4','四'],['5','五'],['6','六'],['7-9','七']];
+/* язык интерфейса UI и язык переводов TR: ru, en, fr или ko; копия в браузере нужна, чтобы страница сразу открылась на выбранном языке */
+let UI='ru',TR='en';try{UI=localStorage.hskUi||UI;TR=localStorage.hskTr||TR}catch{}
+/* французский и корейский: LN[язык] это словарь «английская строка → перевод» из t-fr.json и t-ko.json; чего в нём нет, показываем по-английски */
+const LANGS=[['ru','Русский'],['en','English'],['fr','Français'],['ko','한국어']],LN={},lnJob={};
+const loadT=l=>l==='ru'||l==='en'?Promise.resolve():lnJob[l]??=fetch('t-'+l+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{LN[l]=j}).catch(()=>{delete lnJob[l];say(tx('Переводы не загрузились. Обновите страницу.','Translations did not load. Reload the page.'))});
+const lt=(l,ru,en,x)=>l==='ru'?ru:l==='en'?en:x?.[l]??LN[l]?.[en]??en, tx=(ru,en,x)=>lt(UI,ru,en,x), td=(ru,en)=>lt(TR,ru,en);
+const cnt=(n,f1,f2,k)=>UI==='ko'?k.replace('#',n):n+' '+(n<2?f1:f2);
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const RAYS='<svg viewBox="-1 -1 2 2" preserveAspectRatio="none" aria-hidden="true"><path d="M-1 0H1M0-1V1M-.7-.7L.7 .7M.7-.7L-.7 .7" fill="none" vector-effect="non-scaling-stroke"/></svg>';
+const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 2.8h3.4l.5 2.600 1.900.8 2.200-1.500 2.400 2.400-1.500 2.200.8 1.900 2.600.5v.6l-2.600 2.300-.8 1.900 1.500 2.200-2.400 2.400-2.200-1.500-1.900.8-.5 2.600h-3.400l-.5-2.600-1.900-.8-2.200 1.500-2.400-2.400 1.500-2.200-.8-1.900-2.600-.5v-3.400l2.600-.5.8-1.900-1.500-2.200 2.400-2.400 2.200 1.500 1.900-.8z"/></svg>';
+const OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.500l4 4 8-9"/></svg>';
+const DOTS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+let chapters=[], words=[], byHan=new Map(), byKey=new Map(), cur='hsk-1', find='', shown=100, S=null, timer;
+
+/* ---------- хранение: сервер + ещё не отправленные правки ---------- */
+const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const merge=(a,b)=>{const o={...a};for(const k in b)o[k]=isObj(b[k])&&isObj(o[k])?merge(o[k],b[k]):b[k];return o};
+const srv=new Map(), pend=new Map(), fly=new Map();
+let base=null, ready=false, dead=false, wait=1000, dirtyView=new Map(), lore={cards:{},q:{},g:{}};
+const view=p=>{let v=srv.get(p)||{};if(fly.has(p))v=merge(v,fly.get(p));if(pend.has(p))v=merge(v,pend.get(p));return v};
+const paths=pre=>[...new Set([...srv.keys(),...fly.keys(),...pend.keys()])].filter(p=>p.startsWith(pre));
+const keepLocal=()=>{if(base===null&&dead)try{localStorage.hsk=JSON.stringify(Object.fromEntries(paths('').map(p=>[p,view(p)])))}catch{}};
+function save(p,patch){pend.set(p,merge(pend.get(p)||{},patch));index();keepLocal();flush(p)}
+async function flush(p){
+  if(!ready||!base||fly.has(p)||!pend.has(p))return;
+  const patch=pend.get(p);pend.delete(p);fly.set(p,patch);
+  try{const r=base.doc(p);
+    if(srv.has(p))await r.update(patch);else await r.set(patch);
+    srv.set(p,merge(srv.get(p)||{},patch));fly.delete(p);wait=1000;if(pend.has(p))flush(p);
+  }catch(e){fly.delete(p);pend.set(p,merge(patch,pend.get(p)||{}));
+    say(tx('Не получается сохранить. Не закрывайте страницу, пробую ещё раз.','Saving failed. Keep this page open, trying again.'));
+    setTimeout(()=>flush(p),wait);wait=Math.min(wait*2,60000)}
+}
+/* прогресс лежит в 32 документах, чтобы один ответ не переписывал всё */
+const shard=h=>'p-'+([...h].reduce((a,c)=>(a*31+c.codePointAt(0))>>>0,7)%32);
+/* отметка слова: [что, 0, когда, где]; что: 0 повторить, 1 помню, 2 выучено, -1 снято; где: уровень или раздел, в котором нажали «Не помню».
+   Старые записи из трёх чисел [ступень, срок, когда] читаются так: 0 повторить, 1-3 помню, 4 и выше выучено */
+let prog=new Map();
+function index(){prog=new Map();for(const p of paths('p-'))for(const[h,v]of Object.entries(view(p).c||{}))if(v&&v[0]>=0)prog.set(h,{s:v.length>3?v[0]:v[0]>=4?2:v[0]?1:0,t:v[2],o:v[3],raw:v})}
+const st=w=>prog.get(w.k)?.s??-1;
+const mark=(k,s)=>save(shard(k),{c:{[k]:[s,0,s<0?0:Date.now(),part(cur)[1]||baseOf(cur)]}});
+const decks=()=>paths('d-').map(p=>({id:p,...view(p)})).filter(d=>d.name&&!d.gone).sort((a,b)=>a.at-b.at);
+const deckWords=d=>Object.entries(d.words||{}).filter(([,v])=>v).sort((a,b)=>a[1].t-b[1].t).map(([k,v])=>({k,h:v.h||k,p:v.p,r:ownTr(k,v),own:1}));
+/* в своём разделе слово из HSK показываем на выбранном языке, а перевод, который человек вписал сам, не трогаем */
+const ownTr=(k,v)=>{const w=byKey.get(k)||byHan.get(v.h||k);return w&&[w.en,w.ru,w.fr,w.ko].includes(v.r)?w.r:v.r};
+/* перевод из HSK храним по-английски, чтобы он менялся вместе с языком */
+const rawTr=(k,h,r)=>{const w=byKey.get(k)||byHan.get(h);return w&&r===w.r?w.en:r};
+const DIRS=()=>[['han',tx('иероглиф','character')],['pin',tx('пиньинь','pinyin')],['ru',tx('перевод','translation')]];
+const prefs=()=>{const p={n:20,dir:'han',snd:'new',...view('prefs')};if(p.dir==='hide')p.dir='pin';return p};
+
+/* применяет языки из настроек; true, если что-то поменялось */
+function langs(){const p=prefs(),u=p.ui||'ru',t=p.tr||'en',ch=u!==UI||t!==TR;UI=u;TR=t;try{localStorage.hskUi=u;localStorage.hskTr=t}catch{}
+  tongue();$('#nav').setAttribute('aria-label',tx('Разделы','Sections'));
+  trans();const go=()=>{tongue();$('#scene').dataset.i='';if(base||dead)draw()},need=[UI,TR].some(l=>l!=='ru'&&l!=='en'&&!LN[l])||TR!=='en'&&!got1[TR];
+  const job=need?Promise.all([loadT(UI),loadT(TR),loadW(TR)]).then(()=>{tongue();if(!S)go()}):Promise.resolve();
+  if(ch&&!need)go();return job}
+function tongue(){const e=document.documentElement;e.lang=UI;e.classList.toggle('ko',UI==='ko'||TR==='ko');document.title='Shifu Wang';$('#nav').setAttribute('aria-label',tx('Разделы','Sections'))}
+function trans(){const f=got1[TR]?TR:'en',t=w=>w.r=w[f]||w.en;words.forEach(t);for(const c of chapters)for(const w of c.words)if(w.x)t(w)}
+/* переводы слов: файл ru.json, fr.json или ko.json, порядок как в words.json, последним идёт список слов только из учебников */
+const got1={},wJob={};const loadW=l=>l==='en'?Promise.resolve():wJob[l]??=fetch(l+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{got1[l]=1;const x=a[words.length]||{};words.forEach((w,i)=>w[l]=a[i]);for(const c of chapters)for(const w of c.words)if(w.x)w[l]=x[w.k];trans()}).catch(()=>{delete wJob[l];if(TR===l)say(tx('Переводы не загрузились. Обновите страницу.','Translations did not load. Reload the page.'))});
+async function connect(){
+  const t=setTimeout(()=>{if(!ready)say(tx('Прогресс загружается дольше обычного. Ответы сохранятся, когда связь появится.','Your progress is taking longer than usual to load. Answers will be saved once the connection is back.'))},10000);
+  let db=null,id=null;
+  try{const u=window.claude&&await claude.use('user');db=window.claude&&await claude.use('db');id=u&&await u.id()}catch{}
+  if(!db||!id){clearTimeout(t);dead=true;
+    try{for(const[p,v]of Object.entries(JSON.parse(localStorage.hsk||'{}')))srv.set(p,v)}catch{}
+    index();langs();draw();hiFirst();return}
+  base=db.collection('data/users/'+id);
+  base.onSnapshot(s=>{
+    if(s.metadata.fromCache&&ready)return;
+    const seen=new Set();s.docs.forEach(d=>{seen.add(d.id);srv.set(d.id,d.data())});
+    if(!s.metadata.fromCache){for(const p of [...srv.keys()])if(!seen.has(p)&&!fly.has(p))srv.delete(p);
+      if(!ready){ready=true;clearTimeout(t);[...pend.keys()].forEach(flush)}}
+    index();langs();nav();if(!S&&!$('#dlg').open&&document.activeElement?.id!=='find')page();if(ready)hiFirst();
+  },()=>{clearTimeout(t);ready=false;say(tx('Связь с сохранением потеряна. Обновите страницу, чтобы продолжить.','The connection was lost. Reload the page to continue.'))});
+}
+/* ---------- озвучка ---------- */
+let voice=null,tts=null;
+const pick=()=>{const v=window.speechSynthesis?.getVoices()||[];voice=v.find(x=>/^zh[-_]CN/i.test(x.lang)&&/ting|xiao|premium|enhanced|google/i.test(x.name))||v.find(x=>/^zh[-_]CN/i.test(x.lang))||null};
+if(window.speechSynthesis){pick();speechSynthesis.addEventListener?.('voiceschanged',pick)}
+if(window.claude)claude.use('tts').then(t=>tts=t).catch(()=>{});
+/* Записи слов: audio.json = {ключ слова:[номер пачки, отступ от конца файла, длина]}, пачки audio/<номер>.mp3. Слова без записи читает голос устройства */
+let clips={},ctx=null,node=null,turn=0;const packs=new Map();
+fetch('audio.json').then(r=>r.ok?r.json():{}).then(j=>clips=j).catch(()=>{});
+const flatPin=p=>String(p||'').toLowerCase().replace(/[^\p{L}]/gu,'');
+function clip(w){if(w.own){const d=byHan.get(w.h);if(d)return w.p&&flatPin(w.p)!==flatPin(d.p)?null:clips[d.k]}return clips[w.k]}
+function pack(n){if(!packs.has(n))packs.set(n,fetch('audio/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{packs.delete(n);throw e}));return packs.get(n)}
+/* соседние карточки подгружаем заранее, чтобы звук шёл без задержки */
+function warm(){S?.q.slice(0,4).forEach(w=>{const c=clip(w);if(c)pack(c[0]).catch(()=>{})})}
+/* Телефон и планшет: звук идёт через обычный проигрыватель <audio>. Он слышен и в беззвучном режиме iPhone, и после возврата из другого приложения, где AudioContext молчит.
+   Проигрыватель один на всё время: телефон разрешает ему играть после первого нажатия, поэтому сразу при нажатии пускаем в нём тишину. Не вышло, идём по запасным путям: AudioContext, голос устройства */
+const touch=matchMedia('(hover:none),(pointer:coarse)');let el=null,elOk=false,url='',how='';
+const still=()=>{const n=800,a=new Uint8Array(44+n).fill(128),v=new DataView(a.buffer),t=(o,x)=>[...x].forEach((c,i)=>a[o+i]=c.charCodeAt(0));t(0,'RIFF');v.setUint32(4,36+n,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);t(36,'data');v.setUint32(40,n,true);return URL.createObjectURL(new Blob([a],{type:'audio/wav'}))};
+function wake1(){el??=Object.assign(new Audio(),{preload:'auto'});if(elOk)return;el.src=still.u??=still();el.play().then(()=>elOk=true).catch(()=>{})}
+function viaEl(buf){return new Promise((ok,no)=>{const old=url;url=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}));const t=setTimeout(()=>no(Error('timeout')),2500);el.onerror=()=>{clearTimeout(t);no(Error('media '+el.error?.code))};el.src=url;el.play().then(()=>{clearTimeout(t);elOk=true;ok()},e=>{clearTimeout(t);no(e)});if(old)URL.revokeObjectURL(old)})}
+function viaCtx(buf,t){return ctx.decodeAudioData(buf.slice(0)).then(d=>{if(t!==turn)return;if(touch.matches&&ctx.state!=='running')throw Error('context '+ctx.state);node=ctx.createBufferSource();node.buffer=d;node.connect(ctx.destination);node.start()})}
+function speak(w,auto){hush();const c=clip(w);how='';if(!c)return robot(w.h,auto);const t=turn,T=touch.matches,err=[];
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  if(T)try{wake1()}catch(e){err.push(e.message)}
+  try{ctx??=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch(e){err.push(e.message)}
+  const bad=e=>{err.push(e?.name==='Error'?e.message:e?.name||'load')};
+  return pack(c[0]).then(async b=>{const s=b.byteLength-c[1],x=b.slice(s,s+c[2]);if(t!==turn)return;
+    if(T&&el)try{await viaEl(x);how='1';return}catch(e){if(t!==turn)return;el.pause();bad(e)}
+    if(ctx)try{await viaCtx(x,t);how='2';return}catch(e){bad(e)}throw 0}).catch(e=>{if(t!==turn)return;if(e!==0)bad(e);how='0 '+err.join(', ');robot(w.h,auto)})}
+function robot(h,auto){
+  if(!voice&&window.speechSynthesis)pick(); /* на iPhone список голосов приходит с опозданием и без события */
+  if(voice){const y=speechSynthesis,t=turn,u=new SpeechSynthesisUtterance(h);u.voice=voice;u.lang='zh-CN';u.rate=.85;robot.u=u;u.onerror=e=>{if(!/cancel|interrupt/.test(e.error)&&t===turn)mute(e.error)};if(cut){cut=false;setTimeout(()=>{if(t===turn)y.speak(u)},90)}else y.speak(u)}
+  else if(tts)tts.speak(h,{language:'zh-CN',rate:.85}).catch(e=>{if(!auto||touch.matches)mute(e?.code)});
+  else if(how[0]==='0'&&(!auto||touch.matches))mute('no voice');
+  else if(!auto||(touch.matches&&!robot.told)){robot.told=true;say(tx('Для этого слова нет записи, а китайского голоса на устройстве нет.','This word has no recording, and this device has no Chinese voice.'))}}
+let cut=false;const mute=c=>say(tx('Телефон не дал включить звук. Нажмите «Послушать» ещё раз. Код: ','The sound was blocked. Tap Listen again. Code: ')+(how||'-')+' / '+(c||'-'));
+function hush(){turn++;try{node?.stop()}catch{}node=null;try{el?.pause()}catch{}const y=window.speechSynthesis;if(y&&(y.speaking||y.pending)){y.cancel();cut=true}try{tts?.stop()}catch{}rStop()}
+/* звук сам: 'new' при появлении карточки, 'open' вместе с ответом, 'off' никогда. Если спрашиваем по переводу, до ответа молчим: звук был бы подсказкой */
+function autoSay(opened){if(S?.ex)return;warm();const w=S?.q[0],a=prefs().snd;if(!w||a==='off')return;if(opened===(a==='open'||S.dir==='ru'))speak(w,true)}
+/* ---------- общие части ---------- */
+function say(t,undo){const m=$('#msg');m.textContent=t;if(undo){const b=document.createElement('button');b.textContent=tx('Вернуть','Undo');b.style.cssText='font-weight:700;text-decoration:underline';b.onclick=()=>{undo();m.hidden=true};m.append(b)}m.hidden=false;clearTimeout(timer);timer=setTimeout(()=>m.hidden=true,6000)}
+/* адреса: hsk-1, hsk-1-ch3 (глава), hsk-1-rep (повторить), d-xxx (свой раздел), d-xxx-rep */
+/* ещё у уровня есть hsk-1-cards (карточки-схемы), hsk-1-prac (практика), hsk-1-gram (грамматика), hsk-1-read (чтение), hsk-1-read-2 (второй текст) */
+const isKeys=id=>/^keys(-\d+)?$/.test(id),isRep=id=>id.endsWith('-rep'),baseOf=id=>id.replace(/-(rep|cards|prac|gram|read(-\d+)?)$/,''),textOf=id=>+(id.match(/-read-(\d+)$/)?.[1]||0),secOf=id=>id.match(/-(cards|prac|gram|read)(?:-\d+)?$/)?.[1];
+const part=id=>baseOf(id).match(/^hsk-(.+?)(?:-ch(\d+))?$/)||[];
+const chOf=l=>chapters.filter(c=>c.l===l), chap=id=>{const[,l,n]=part(id);return n&&chapters.find(c=>c.l===l&&c.n===+n)};
+/* «Повторить» уровня: слова, на которых «Не помню» нажали на этом уровне. Слово из своего раздела попадает ещё и в свой уровень HSK */
+function repOf(id){id=baseOf(id);const l=part(id)[1];if(!l)return listOf(id).filter(w=>st(w)===0);
+  const seen=new Set(),lvs=new Set(LV.map(x=>x[0]));
+  return[...words.filter(w=>w.l===l),...chOf(l).flatMap(c=>c.words)].filter(w=>{if(st(w)!==0||seen.has(w.k))return false;seen.add(w.k);const o=prog.get(w.k).o;return lvs.has(o)?o===l:(w.l||l)===l})
+    .concat(words.filter(w=>w.l!==l&&!seen.has(w.k)&&st(w)===0&&prog.get(w.k).o===l))}
+const repId=id=>part(id)[1]?'hsk-'+part(id)[1]+'-rep':baseOf(id)+'-rep';
+const listOf=id=>isRep(id)?repOf(id):id.startsWith('hsk-')?(part(id)[2]?(chap(id)?.words||[]):words.filter(w=>w.l===part(id)[1])):deckWords(decks().find(d=>d.id===id)||{});
+const nameOf=id=>isKeys(id)?tx('Изучение ключей','Radicals'):secOf(id)?nameOf(baseOf(id))+': '+SEC()[secOf(id)][0].toLowerCase():isRep(id)?nameOf(baseOf(id))+': '+tx('повторить','review'):id.startsWith('hsk-')?'HSK '+part(id)[1].replace('-','–')+(chap(id)?', '+tx('глава ','chapter ')+chap(id).n+(chap(id).t?': '+chap(id).t:''):''):(decks().find(d=>d.id===id)?.name||'');
+const plural=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c);
+const nW=n=>UI==='fr'||UI==='ko'?cnt(n,'mot','mots','단어 #개'):UI==='en'?n+(n===1?' word':' words'):plural(n,'слово','слова','слов');
+const midnight=()=>new Date().setHours(0,0,0,0);
+const NAMES=()=>({'-1':tx('новое','new',{fr:'nouveau',ko:'새 단어'}),0:tx('повторить','review'),1:tx('помню','I remember'),2:tx('выучено','learned')});
+const status=w=>NAMES()[st(w)];
+/* доля выученных: 100 только когда выучено всё, и не 0, если выучено хоть одно */
+const pct=l=>{const k=l.filter(w=>st(w)===2).length;return!k?0:k===l.length?100:Math.min(99,Math.max(1,Math.round(k/l.length*100)))};
+
+/* меняет в меню только то, что изменилось: так цвета, стрелка и список тем переходят плавно, а не перерисовываются рывком */
+function patch(el,html){const t=el.cloneNode(false);t.innerHTML=html;
+  const same=(a,b)=>a.nodeType===b.nodeType&&a.nodeName===b.nodeName&&a.dataset?.go===b.dataset?.go&&a.dataset?.act===b.dataset?.act;
+  (function walk(a,b){
+    const x=[...a.childNodes],y=[...b.childNodes];
+    if(x.length!==y.length||x.some((n,i)=>!same(n,y[i]))){a.replaceChildren(...y);return}
+    x.forEach((n,i)=>{const m=y[i];if(n.nodeType===3){if(n.data!==m.data)n.data=m.data;return}
+      for(const q of [...n.attributes])if(!m.hasAttribute(q.name))n.removeAttribute(q.name);
+      for(const q of m.attributes)if(n.getAttribute(q.name)!==q.value)n.setAttribute(q.name,q.value);
+      walk(n,m)})})(el,t)}
+/* темы уровня открыты, если их открыли стрелкой; пока её не трогали, открыты только у уровня, чья тема на экране */
+const isOpen=l=>prefs().exp?.[l]??(l==='keys'?isKeys(cur)&&cur!=='keys':part(cur)[1]===l&&(!!part(cur)[2]||isRep(cur)||!!secOf(cur)));
+const secBtn=(l,s)=>{const id=`hsk-${l}-${s}`,[n,i]=SEC()[s];return`<button class="ch sec-i" data-go="${id}" ${cur===id||textOf(cur)&&cur.startsWith(id+'-')?'aria-current="page"':''}><span class="han">${i}</span><span class="nm">${n}</span></button>`};
+function nav(){
+  const lv=LV.filter(([l])=>words.some(w=>w.l===l));
+  const it=(id,ic,nm,c='')=>{const p=c?0:pct(listOf(id));return`<button ${c||/-ch\d+$/.test(id)?`class="${c||'ch'}"`:''} data-go="${esc(id)}" ${cur===id||id.startsWith('d-')&&baseOf(cur)===id?'aria-current="page"':''}><span class="han">${esc(ic)}</span><span class="nm">${esc(nm)}</span>${c?'':`<em>${p}%</em><span class="ln"><i style="width:${p}%"></i></span>`}</button>`};
+  patch($('#navl'),'<h1>'+LANTERN+'<span>Shifu Wang<small>'+tx('Китайские слова HSK 1–9','Chinese words, HSK 1–9')+'</small></span></h1>'+lv.map(([l,c])=>{const o=isOpen(l),t=(o?tx('Скрыть','Hide'):tx('Показать','Show'))+tx(' темы HSK ',' topics of HSK ')+l;
+    return`<div class="lv">${it('hsk-'+l,c,nameOf('hsk-'+l))}<button class="arr" data-act="topics" data-l="${l}" aria-expanded="${o}" aria-label="${t}" title="${t}">${ARR}</button></div><div class="topics${o?' on':''}" ${o?'':'inert'}><div>`+it('hsk-'+l+'-rep','↻',tx('Повторить','Review'),'ch rep')+secs(l).map(s=>secBtn(l,s)).join('')+chOf(l).map(x=>it('hsk-'+l+'-ch'+x.n,x.n,x.t||tx('Глава ','Chapter ')+x.n)).join('')+'</div></div>'}).join('')+keysNav()+'<h2>'+tx('Мои разделы','My decks')+'</h2>'+decks().map(d=>it(d.id,[...(deckWords(d)[0]?.h||'字')][0],d.name)).join('')+`<button data-act="newdeck"><span class="han">＋</span><span class="nm">${tx('Создать раздел','Create a deck')}</span></button><button data-act="settings"><span class="han">${GEAR}</span><span class="nm">${tx('Настройки','Settings')}</span></button>`);
+}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'');
+function found(){const q=norm(find);const l=listOf(cur);return q?l.filter(w=>w.h.includes(find.trim())||norm(w.p).includes(q)||norm(w.r).includes(q)):l}
+/* числа и полоса прогресса; обновляются отдельно, чтобы отметка в списке не перерисовывала всю страницу */
+function stats(){const l=listOf(cur),n=s=>l.filter(w=>st(w)===s).length,ok=n(2),p=pct(l),box=$('#stats');if(!box)return;
+  patch(box,`<div class="pc"><b>${p}%</b><div class="bar" role="progressbar" aria-label="${tx('Выучено','Learned')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${ok/l.length*100}%"></i><i style="width:${n(1)/l.length*100}%"></i></div></div>
+  <div class="nums"><span><b>${ok}</b>${tx('выучено','learned')}</span><span><b>${n(1)}</b>${tx('помню','I remember')}</span><span><b>${n(0)}</b>${tx('повторить','to review')}</span><span><b>${n(-1)}</b>${tx('новых','new',{fr:'nouveaux',ko:'새 단어'})}</span></div>`)}
+function page(){
+  if(isKeys(cur))return keysPage();
+  if(secOf(cur)==='read')return readPage();
+  if(secOf(cur))return secPage();
+  const l=listOf(cur),rep=isRep(cur),own=cur.startsWith('d-')&&!rep;
+  if(cur.startsWith('d-')&&!decks().some(d=>d.id===baseOf(cur))){cur='hsk-1';return draw()}
+  const pf=prefs(),left=rep?l.length:l.filter(w=>st(w)!==2).length,go=Math.min(pf.n||1e9,left||l.length),r=rep?0:repOf(repId(cur)).length;
+  const today=[...prog.values()].filter(v=>v.t>=midnight()).length,c=chap(cur),a=document.activeElement,keep=a?.closest?.('#page')&&(a.id?'#'+a.id:a.dataset.chk?`[data-chk="${CSS.escape(a.dataset.chk)}"]`:null);
+  $('#page').innerHTML=`<div class="hd"><h2 class="t">${rep?esc(nameOf(baseOf(cur)))+'<span class="ru">'+tx('Повторить','Review')+'</span>':c?.t?'HSK '+esc(c.l.replace('-','–'))+', '+tx('глава ','chapter ')+c.n+'<span lang="zh-CN">'+esc(c.t)+'</span>':esc(nameOf(cur))}</h2>
+  ${rep?`<p class="sub">${l.length?tx('Слова, на которых вы нажали «Не помню». Нажмёте «Помню» или «Выучил», и слово отсюда исчезнет.','Words you marked “Don’t remember”. Press “Remember” or “Learned” and the word leaves this list.'):tx('Здесь пусто. Когда на карточке вы нажмёте «Не помню», слово появится в этом разделе.','Nothing here yet. When you press “Don’t remember” on a card, the word appears here.')}</p></div>`:l.length?`<p class="sub">${nW(l.length)}. ${today?tx('Сегодня вы прошли ','Today you went through ')+nW(today)+tx(' во всех разделах.',' in all sections.'):tx('Сегодня вы ещё не занимались.','You haven’t studied today yet.')}</p></div><div id="stats"></div>${more3()}`:''}
+  ${l.length?`<div class="row" style="align-items:end"><button class="pri" data-act="study">${rep?tx('Повторить ','Review ')+nW(go):left?tx('Учить ','Study ')+nW(go):tx('Пройти ещё раз','Go through again')}</button>
+  ${r?`<button class="sec" data-go="${esc(repId(cur))}">${tx('Повторить: ','Review: ')+nW(r)}</button>`:''}
+  <label class="f">${tx('За один раз','Per session')}<select id="n">${[10,20,30,50,0].map(n=>`<option value="${n}" ${n===pf.n?'selected':''}>${n||tx('все','all')}</option>`).join('')}</select></label>
+  <label class="f">${tx('На карточке сначала','Card shows first')}<select id="dir">${DIRS().map(([v,t])=>`<option value="${v}" ${pf.dir===v?'selected':''}>${t}</option>`).join('')}</select></label>
+  <label class="f">${tx('Звук','Sound')}<select id="snd">${[['new',tx('при показе карточки','when the card appears')],['open',tx('вместе с ответом','with the answer')],['off',tx('только по кнопке','only on tap')]].map(([v,t])=>`<option value="${v}" ${pf.snd===v?'selected':''}>${t}</option>`).join('')}</select></label>
+  ${own?`<button class="sec" data-act="addword">${tx('Добавить слова','Add words')}</button><button class="ico" data-act="editdeck" aria-label="${tx('Изменить раздел','Edit deck')}">${DOTS}</button>`:''}</div>
+  <div class="tools"><label class="f">${tx('Поиск','Search')}<input id="find" type="search" placeholder="${tx('Иероглиф, пиньинь или перевод','Character, pinyin or translation')}" value="${esc(find)}"></label></div>
+  <p class="note">${tx('Галочка справа отмечает слово выученным.','The tick on the right marks a word as learned.')}</p>
+  <ul id="list"></ul><p id="more"></p><p class="note">${tx('Записи голоса','Voice recordings')}: Yue Tan, Chen Wang, Nicolas Vion, Hugo Pierre Lopez, <a href="https://github.com/hugolpz/audio-cmn/" target="_blank" rel="noopener" style="color:inherit">Audio-CMN</a> (CC BY-SA 4.0, ${tx('громкость выровнена). Остальные слова читает синтезированный голос на записях DataBaker.','volume levelled). Other words are read by a synthetic voice built on DataBaker recordings.')}</p>`
+  :rep?`<div class="row"><button class="pri" data-go="${esc(baseOf(cur))}">${tx('Перейти к словам','Go to the words')}</button></div>`:`<p class="sub">${tx('Здесь пока пусто. Добавьте слова из HSK или свои собственные, и по ним сразу можно будет заниматься.','Nothing here yet. Add HSK words or your own, and you can study them right away.')}</p></div><div class="row"><button class="pri" data-act="addword">${tx('Добавить слова','Add words')}</button><button class="ico" data-act="editdeck" aria-label="${tx('Изменить раздел','Edit deck')}">${DOTS}</button></div>`}`;
+  stats();if(l.length)rows();if(keep)$(keep)?.focus({preventScroll:true})}
+function rows(){const f=found();
+  $('#list').innerHTML=f.slice(0,shown).map(w=>{const s=st(w),t=esc(tx('Выучил ','Learned ')+w.h);return`<li class="w"><span class="han" lang="zh-CN">${esc(w.h)}</span><span class="pin">${esc(w.p)}</span><span class="ru">${esc(w.r)}</span><span class="st s${s}">${status(w)}</span><span class="row" style="gap:0;flex-wrap:nowrap"><button class="ico" data-say="${esc(w.h)}" data-k="${esc(w.k)}" aria-label="${tx('Послушать','Listen to')} ${esc(w.h)}">${SPK}</button><button class="ico chk" data-chk="${esc(w.k)}" aria-pressed="${s===2}" aria-label="${t}" title="${s===2?tx('Снять отметку «Выучил»','Unmark as learned'):tx('Отметить выученным','Mark as learned')}"><span>${OK}</span></button><button class="ico" data-word="${esc(w.k)}" aria-label="${tx('Действия со словом','Options for')} ${esc(w.h)}">${DOTS}</button></span></li>`}).join('')||`<li class="sub">${tx('Ничего не нашлось.','Nothing found.')}</li>`;
+  $('#more').innerHTML=f.length>shown?`<button class="sec" data-act="more">${tx('Показать ещё (осталось ','Show more (')+(f.length-shown)+tx(')',' left)')}</button>`:''}
+addEventListener('claude:export',e=>e.detail.setRows('#list',listOf(cur).map(w=>({[tx('Слово','Word')]:w.h,[tx('Пиньинь','Pinyin')]:w.p,[tx('Перевод','Translation')]:w.r,[tx('Статус','Status')]:status(w)}))));
+/* галочка в списке; в «Повторить» отмеченное слово уходит из списка */
+function tick(k){const was=prog.get(k)?.s===2;mark(k,was?1:2);nav();if(isRep(cur)||!$('#stats'))page();else{stats();rows();const b=$('.row .pri');if(b){const l=listOf(cur),left=l.filter(w=>st(w)!==2).length;b.textContent=left?tx('Учить ','Study ')+nW(Math.min(prefs().n||1e9,left)):tx('Пройти ещё раз','Go through again')}}
+  ($(`[data-chk="${CSS.escape(k)}"]`)||$('#page .chk')||$('#page .pri'))?.focus({preventScroll:true})}
+function draw(){nav();page();menuSync();wGreet();paint($('#scene'),sceneOf(cur));shownPage=cur}
+/* рисунок: свой у каждого уровня и каждой главы; меняется плавно и не перезапускается, если остался прежним */
+const sceneOf=id=>{const[,l,n]=part(id);return l?LV.findIndex(x=>x[0]===l)+(isRep(id)?5:{cards:7,prac:3,gram:8,read:10+textOf(id)}[secOf(id)]||+n||0):[...id].reduce((a,c)=>a+c.charCodeAt(0),0)};
+function paint(box,i){if(box.dataset.i===i+UI)return;box.dataset.i=i+UI;
+  const old=box.querySelector('.lay:not(.off)'),n=document.createElement('div');n.className='lay';n.innerHTML=SCENES.html(i,i,x=>tx(x.r,x.en));
+  if(old){old.classList.add('off');old.style.opacity=0;setTimeout(()=>old.remove(),calm.matches?0:700);if(!calm.matches)n.animate([{opacity:0},{}],{duration:700,easing:'ease'})}
+  box.append(n)}
+/* фон занятия: фонарики и рисунок, который сменяется через каждые пять выученных карточек; в конце танец дракона */
+let tour=Math.floor(Date.now()/6e4)%SCENES.len;
+function backdrop(){const b=$('#back');if(S&&!b.firstChild)b.innerHTML='<div class="scn"></div>'+['a','b','c','d'].map(x=>'<div class="lt '+x+'">'+LANTERN+'</div>').join('');
+  b.classList.toggle('on',!!S);$('main').classList.toggle('still',!!S);$('#nav').classList.toggle('still',!!S);
+  if(S)paint(b.firstChild,S.q[0]?tour+Math.floor(S.log.length/5):SCENES.len-1)}
+/* ---------- меню слева ----------
+   широкий экран: закрытое меню запоминается на этом устройстве; узкий: меню выезжает поверх и закрывается само после выбора */
+const narrow=matchMedia('(max-width:1100px)'),bodyC=document.body.classList;try{if(localStorage.hskNav==='0')bodyC.add('nonav')}catch{}
+const menuOn=()=>narrow.matches?bodyC.contains('menu'):!bodyC.contains('nonav');
+function menuSync(){const o=menuOn(),t=tx(o?'Закрыть меню':'Открыть меню',o?'Close menu':'Open menu');$('#nav').inert=!o||!!H;for(const b of document.querySelectorAll('button[data-act=menu]')){b.setAttribute('aria-label',t);b.title=t;b.setAttribute('aria-expanded',o)}
+  $('#bar b').textContent=nameOf(cur);$('main').inert=o&&narrow.matches||!!H}
+function menu(o=!menuOn()){if(o===menuOn())return;if(narrow.matches)bodyC.toggle('menu',o);else{bodyC.toggle('nonav',!o);try{localStorage.hskNav=o?'1':'0'}catch{}}
+  menuSync();if(o&&narrow.matches)$('#nav [aria-current]')?.scrollIntoView({block:'nearest'});(o?$('#navx'):$('#bar button')).focus({preventScroll:true});setTimeout(wFit,360)}
+narrow.addEventListener('change',()=>{bodyC.remove('menu');menuSync()});
+/* палец: вправо от левого края открывает, влево по меню закрывает */
+let sw=null;addEventListener('touchstart',e=>{const t=e.touches[0];sw=e.touches.length===1&&narrow.matches&&!S&&!H&&!document.querySelector('dialog[open]')&&(menuOn()||t.clientX<44)?[t.clientX,t.clientY]:null},{passive:true});
+addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],x=t.clientX-sw[0],y=Math.abs(t.clientY-sw[1]);sw=null;if(Math.abs(x)>55&&y<Math.abs(x)*.7)menu(x>0)},{passive:true});
+/* ---------- персонаж 王老 ----------
+   #wang-n лежит на чёрной линии под заголовком, #wang-m парит на рисунке страницы (телефон), #wang-s в занятии. Рисунок и состояния в wang.js */
+$('#wang-n').innerHTML=WANG.html('lie');$('#wang-m').innerHTML=WANG.html();$('#wang-s').innerHTML=WANG.html();
+$('#study').addEventListener('scroll',()=>{$('#wang-s').style.transform=innerWidth<761?`translateY(${-$('#study').scrollTop}px)`:''},{passive:true});
+let hiT,reT,hiPage=null;
+const wHi=(s,t,ms)=>{clearTimeout(hiT);for(const x of ['#wang-n','#wang-m'])WANG.set($(x),s,t);if(ms)hiT=setTimeout(()=>wHi('calm',wWord()),ms)};
+/* слова в меню зависят от раздела */
+const wWord=()=>isKeys(cur)?'部首':{prac:'加油',gram:'语法',cards:'看图',read:'读书'}[secOf(cur)]||(isRep(cur)?'再来':'你好');
+const wFit=()=>{const h=$('#page .hd'),e=h?.lastElementChild;if(!e||innerWidth<761)return;const free=$('#scene').offsetHeight-3-(e.getBoundingClientRect().bottom-$('#scene').getBoundingClientRect().top)-6;
+  $('#wang-n').style.width=Math.max(96,Math.min(230,free/.5))+'px'};
+addEventListener('resize',wFit);document.fonts?.ready.then(wFit);
+const wGreet=()=>{wFit();if(hiPage===wWord())return;hiPage=wWord();wHi('calm',hiPage)};
+/* занятие: верно, неверно, ждёт; в карточках сразу после ответа коротко радуется или подбадривает */
+function wStudy(){const w=$('#wang-s');w.classList.toggle('on',!!S);if(!S){clearTimeout(reT);WANG.set(w,'calm');return}
+  w.classList.toggle('cards',!S.ex&&!!S.q[0]);
+  if(!S.q[0]){clearTimeout(reT);const good=S.ex?S.ok/S.n>=.7:S.miss.length<=S.all*.3;WANG.set(w,good?'ok':'calm',good?'真好':'加油');return}
+  if(S.ex)WANG.set(w,...(S.open?S.pick===S.q[0].a?['ok','真好']:['no','我去']:['calm']));
+  else if(S.re){const[a,b]=S.re;S.re=null;WANG.set(w,a,b);clearTimeout(reT);reT=setTimeout(()=>{if(S&&S.q[0])WANG.set(w,'calm')},1500)}}
+/* ---------- плавные переходы ---------- */
+const EASE='cubic-bezier(.2,.7,.2,1)';
+const anim=(el,from,ms,o)=>{if(el&&!calm.matches)return el.animate([from,{}],{duration:ms,easing:EASE,...o})};
+/* прежняя страница тает поверх новой */
+function ghost(dy){
+  if(calm.matches)return;document.querySelectorAll('.ghost').forEach(g=>g.remove());
+  const m=$('main'),a=m.getBoundingClientRect(),b=$('#page').getBoundingClientRect(),g=document.createElement('div'),c=$('#page').cloneNode(true);
+  const top=Math.max(a.top,0),h=Math.min(a.bottom,innerHeight)-top;if(h<=0)return;
+  $('#page').querySelectorAll('select,input').forEach((e,i)=>c.querySelectorAll('select,input')[i].value=e.value);
+  const li=c.querySelectorAll('li.w'),from=$('#list')?.getBoundingClientRect(),row=li.length?from.height/li.length:0;
+  li.forEach((x,i)=>{const y=from.top+i*row;if(y>innerHeight+200)x.remove()});
+  c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+  g.className='ghost';g.inert=true;g.setAttribute('aria-hidden','true');
+  g.style.cssText=`left:${a.left}px;top:${top}px;width:${m.clientWidth}px;height:${h}px`;c.style.cssText=`left:${b.left-a.left}px;top:${b.top-top}px;width:${b.width}px`;
+  g.append(c);document.body.append(g);
+  const end=()=>g.remove();g.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateY(${-dy}px)`}],{duration:120,easing:'ease-out',fill:'forwards'}).finished.then(end,end)}
+/* после закрытого окна и перехода Chrome иногда перестаёт ловить нажатия на странице; переключение стиля это лечит */
+const wake=()=>{const p=$('#page').style;p.pointerEvents='none';$('#page').offsetHeight;requestAnimationFrame(()=>p.pointerEvents='')};
+let shownPage=null;
+function go(id){
+  if(narrow.matches)menu(false);
+  const ids=[...document.querySelectorAll('#nav [data-go]')].map(b=>b.dataset.go),i=ids.indexOf(id),dy=i>=0&&i<ids.indexOf(cur)?-14:14,move=id!==shownPage&&!S;
+  if(move)ghost(dy);if(id!==cur)rLeave();
+  cur=shownPage=id;find='';shown=100;draw();$('main').scrollTop=0;
+  if(move){$('#page').getAnimations().forEach(a=>a.cancel());anim($('#page'),{opacity:0,transform:`translateY(${dy}px)`},300,{delay:95,fill:'backwards'})?.finished.then(wake,wake)}
+  if(location.hash.slice(1)!==id)location.hash=id}
+
+/* ---------- занятие ---------- */
+function start(only){
+  const l=Array.isArray(only)?only:listOf(cur),pf=prefs(),late=(a,b)=>(prog.get(a.k)?.t||0)-(prog.get(b.k)?.t||0);
+  /* сначала новые, потом те, что не открывали дольше всего; выученные не показываем, пока есть другие */
+  let q=l.filter(w=>st(w)!==2);if(!q.length)q=[...l];q.sort(late);
+  q=q.slice(0,pf.n||q.length).map(({k,h,p,r})=>({k,h,p,r}));if(!q.length)return;
+  tour++;S={q,all:q.length,yes:0,done:0,miss:[],open:false,dir:pf.dir,log:[]};study();autoSay(false)}
+function study(){
+  const box=$('#study');backdrop();
+  wStudy();
+  if(!S){if(box.hidden||box.inert)return;box.inert=true;const end=()=>{if(!S){box.hidden=true;box.innerHTML=''}box.inert=false};
+    if(calm.matches)end();else{const a=box.animate([{},{opacity:0,transform:'translateY(18px)'}],{duration:200,easing:'ease-in'});a.finished.then(end,end)}return}
+  const first=box.hidden||box.inert,was=box.querySelector('.bar i')?.style.width,mode0=box.querySelector('[aria-pressed=true]')?.dataset.v;
+  if(first){box.getAnimations().forEach(a=>a.cancel());box.hidden=false;box.inert=false;anim(box,{opacity:0,transform:'translateY(18px)'},300)}
+  const sig=S.log.length+'|'+S.open,fresh=!first&&sig!==study.sig,opened=fresh&&S.open&&study.sig===S.log.length+'|false';study.sig=sig;
+  S.ex?drawEx(box):draw2(box);
+  if(was&&!first){const i=box.querySelector('.bar i');anim(i,{width:was},350)}
+  if(opened)box.querySelectorAll('#card .cells,#card .pin,#card .ru').forEach((e,i)=>{if(!e.matches({han:'.cells',pin:'.pin',ru:'.ru'}[S.dir]))anim(e,{opacity:0,transform:'translateY(8px)'},260,{delay:i*45,fill:'backwards'})});
+  else if(fresh)anim(box.querySelector('#card,.done,.ex'),{opacity:0,transform:'translateX(28px)'},260);
+  else if(!first&&mode0&&mode0!==S.dir)anim(box.querySelector('#card'),{opacity:.2},220)}
+const undoB=()=>S.log.length?`<button data-act="undo">${tx('Отменить ответ','Undo answer')}<kbd>Z</kbd></button>`:'';
+function draw2(box){
+  const w=S.q[0];
+  const top=`<div class="top"><button data-act="quit">${tx('Закончить','Finish')}</button><div class="bar" role="progressbar" aria-label="${tx('Пройдено','Done')}" aria-valuemin="0" aria-valuenow="${S.log.length}" aria-valuemax="${S.all}"><i style="width:${S.log.length/S.all*100}%"></i></div><span>${S.log.length} ${tx('из','of')} ${S.all}</span></div>`;
+  if(!w){box.innerHTML=top+`<div class="done" id="cardBox"><div><h2>${tx('Готово!','Done!')}</h2><p>${nW(S.all)}. ${tx('Помню','Remembered')}: ${S.yes}, ${tx('выучил','learned')}: ${S.done}, ${tx('не помню','not remembered')}: ${S.miss.length}.</p>${S.miss.length?`<p>${tx('Эти слова теперь в разделе «Повторить»:','These words are now in “Review”:')}</p><ul>`+S.miss.map(x=>`<li><span class="han" style="font-size:26px">${esc(x.h)}</span> ${esc(x.r)}</li>`).join('')+'</ul>':''}<div class="row" style="justify-content:center"><button class="pri" data-act="quit">${tx('Вернуться к списку','Back to the list')}</button>${S.miss.length?`<button class="sec" data-act="again">${tx('Повторить их сейчас','Review them now')}</button>`:''}</div></div></div><div class="foot">${undoB()}</div>`;box.querySelector('.pri').focus();return}
+  const chars=[...w.h],han=`<div class="cells" lang="zh-CN" style="--n:${chars.length};--k:${[.56,.36,.32][chars.length-1]||.27}">${esc(w.h)}</div>`,ru=`<div class="ru${(w.r||'').length>55?' long':''}">${esc(w.r)||tx('перевод не указан','no translation')}</div>`;
+  const back=`<div class="pin">${esc(w.p)}</div>`;
+  const modes=`<div class="modes" role="group" aria-label="${tx('Что показывать на карточке','What the card shows')}">${DIRS().map(([v,t])=>`<button data-act="mode" data-v="${v}" aria-pressed="${S.dir===v}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>`;
+  box.innerHTML='<div>'+top+modes+'</div>'+`<div id="cardBox"><div id="card" data-act="flip"><div class="ring">${RAYS}${S.dir==='han'?han+(S.open?back:''):S.dir==='pin'?(S.open?han+back:w.p?back:ru):S.open?han+back:ru}</div>${S.open?ru:'<div class="ask">'+(S.dir==='han'?tx('Вспомните чтение и перевод','Recall the reading and meaning'):S.dir==='ru'?tx('Вспомните, как это по-китайски','Recall the Chinese word'):w.p?tx('Вспомните иероглиф и перевод','Recall the character and meaning'):tx('Пиньинь не указан. Вспомните иероглиф','No pinyin given. Recall the character'))+'</div>'}</div>
+  ${S.open?`<div class="ans three"><button data-act="no">${tx('Не помню','Don’t remember')}<kbd>1</kbd></button><button data-act="yes">${tx('Помню','Remember')}<kbd>2</kbd></button><button data-act="know">${st(w)===2?'✓ '+tx('Выучено','Learned'):tx('Выучил','Learned')}<kbd>3</kbd></button></div>`:`<div class="ans" style="grid-template-columns:1fr"><button data-act="flip">${tx('Показать ответ','Show answer')}<kbd>${tx('пробел','space')}</kbd></button></div>`}</div>
+  <div class="foot">${S.dir!=='ru'||S.open?`<button data-act="sayit">${tx('Послушать','Listen')}<kbd>S</kbd></button>`:''}${undoB()}</div>`}
+/* s: 0 не помню, слово уходит в «Повторить»; 1 помню и 2 выучил, слово оттуда исчезает */
+function answer(s){
+  if(S?.ex||!S?.open||!S.q[0])return;
+  const w=S.q[0];S.log.push({q:[...S.q],yes:S.yes,done:S.done,miss:[...S.miss],h:w.k,old:prog.get(w.k)?.raw||null});S.q.shift();
+  if(s===2)S.done++;else if(s)S.yes++;else S.miss.push(w);
+  /* «Помню» не трогает отметку «Выучил»: её ставит и снимает только человек */
+  S.re=s?['ok','真好']:['calm','加油'];
+  mark(w.k,s===1&&st(w)===2?2:s);S.open=false;study();if(S.q[0])autoSay(false);else hush()}
+function undo(){if(S?.ex)return;const l=S?.log.pop();if(!l)return;S.q=l.q;S.yes=l.yes;S.done=l.done;S.miss=l.miss;S.open=true;save(shard(l.h),{c:{[l.h]:l.old||[-1,0,0]}});study()}
+function quit(){S=null;hush();study();draw()}
+
+/* ---------- карточки-схемы, практика, грамматика ----------
+   study.json = {cards:{уровень:[[номер, вид v|g|t, иероглифы, перевод, название по-русски, пиньинь, слова темы, название темы по-английски, перевод по-русски]]},
+   q:{уровень:[{i:код, z:фраза с _ на месте пропуска, g:пиньинь с пропуском, p:полный пиньинь, en, ru, a:ответ, d:[лишние], ap:{слово:пиньинь}, c:карточка, ch:[главы]}]},
+   g:{уровень:[{h, ru, en, k:[слова темы], tru, ten, f:[[схема ru, en]], e:[[фраза, пиньинь, en, ru]], x:ошибка, v:верно}]}}
+   Ответы лежат в q-<уровень>: {c:{код задания: 1 верно с первого раза | 0 ошибка}} */
+const IC={read:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.500h9l4 4v13H6zM15 3.500v4h4M9.500 12h6M9.500 16h6"/></svg>',
+  cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><circle cx="12" cy="12" r="3.200"/><path d="M3 9.500h4M3 14.500h4M17 9.500h4M17 14.500h4"/></svg>',
+  prac:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM13 20h7"/></svg>',
+  gram:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.500 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg>'};
+const SEC=()=>({cards:[tx('Карточки-схемы','Picture cards'),IC.cards],prac:[tx('Практика','Practice'),IC.prac],gram:[tx('Грамматика','Grammar'),IC.gram],read:[tx('Чтение','Reading',{fr:'Lecture',ko:'읽기'}),IC.read]});
+const secs=l=>[['cards',lore.cards],['prac',lore.q],['gram',lore.g],['read',texts.t]].filter(([,d])=>d[l]?.length).map(x=>x[0]);
+const cap1=s=>s&&s[0].toUpperCase()+s.slice(1);
+const got=l=>view('q-'+l).c||{}, tr=q=>q.t?keyTr(q):td(q.ru,q.en);
+const nT=n=>UI==='fr'||UI==='ko'?cnt(n,'exercice','exercices','문제 #개'):UI==='en'?n+(n===1?' task':' tasks'):plural(n,'задание','задания','заданий');
+const right=(l,p)=>{const g=got(l);return p.filter(q=>g[q.i]===1).length};
+const lvOf=()=>part(cur)[1];
+/* наборы заданий: all, bad (ошибки), ch<глава>, c<карточка>, g<тема грамматики> */
+function pool(key,l=lvOf()){if(l==='keys')return keyPool(key);const a=lore.q[l]||[],n=+key.replace(/^\D+/,'');
+  if(key==='bad'){const g=got(l);return a.filter(q=>g[q.i]===0)}
+  if(/^ch/.test(key))return a.filter(q=>q.ch.includes(n));
+  if(/^c/.test(key)){const w=lore.cards[l][n-1][6];return a.filter(q=>q.c===n||w.includes(q.a))}
+  if(/^g/.test(key)){const k=lore.g[l][n].k;return a.filter(q=>k.includes(q.a))}
+  return a}
+function more3(){const c=chap(cur),l=lvOf();if(!l||isRep(cur))return'';
+  if(c){const p=pool('ch'+c.n);return p.length?`<div class="row go3"><button class="sec" data-act="prac" data-k="ch${c.n}">${IC.prac}${tx('Практика по главе','Chapter practice')}: ${right(l,p)} ${tx('из','of')} ${p.length}</button></div>`:''}
+  return secs(l).length?`<div class="row go3">${secs(l).map(s=>`<button class="sec" data-go="hsk-${l}-${s}">${SEC()[s][1]}${SEC()[s][0]}</button>`).join('')}</div>`:''}
+// карточки-схемы рисует cards.js из cards/k<уровень>-<пачка>.json (по 4 карточки) на любой паре языков
+const cardV=()=>UI==='ru'&&TR==='en'?'':{ru:'rr',en:'ee',fr:'ff',ko:'kk'}[TR]; /* маленькие картинки списка: по языку переводов */
+const cardName=c=>c[1]==='t'?tx(c[4],c[7]):td(c[8],c[3]);
+const opened=new Set();
+function gramBody(l,i){const g=lore.g[l][i],e=x=>`<span><span class="han" lang="zh-CN">${esc(x[0])}</span> <span class="pin">${esc(x[1])}</span><span class="tr">${esc(td(x[3],x[2]))}</span></span>`,n=pool('g'+i,l).length;
+  const f=s=>s.split(/\s+([+/])\s+|\s*(？)/).filter(Boolean).map(t=>t==='+'||t==='/'||t==='？'?t:`<span${/^[^A-Za-zÀ-ÿА-Яа-яЁё가-힣]*[\u4e00-\u9fff]/.test(t)?' class="k" lang="zh-CN"':''}>${esc(t)}</span>`).join(' ');
+  return`<div class="gb"><p>${esc(tx(g.tru,g.ten))}</p>${g.f.map(x=>`<div class="fm">${f(tx(x[0],x[1]))}</div>`).join('')}
+  <ul class="exs">${g.e.map(x=>`<li><button class="ico" data-read="${esc(x[0])}" aria-label="${tx('Послушать','Listen to')} ${esc(x[0])}">${SPK}</button>${e(x)}</li>`).join('')}</ul>
+  <div class="oops"><b>${tx('Частая ошибка','Common mistake')}</b><span class="han bad" lang="zh-CN">✕ ${esc(g.x)}</span><span><span class="han" lang="zh-CN">✓ ${esc(g.v[0])}</span> <span class="pin" style="color:var(--red)">${esc(g.v[1])}</span></span><span>${esc(td(g.v[3],g.v[2]))}</span></div>
+  ${n&&!S?`<button class="pri" data-act="prac" data-k="g${i}">${tx('Практика по теме','Practise this topic')}: ${nT(n)}</button>`:''}</div>`}
+function secPage(){
+  const l=lvOf(),s=secOf(cur),box=$('#page'),head=(t)=>`<div class="hd"><h2 class="t">${esc(nameOf(baseOf(cur)))}<span class="ru">${SEC()[s][0]}</span></h2><p class="sub">${t}</p></div>`;
+  if(!lore[{cards:'cards',prac:'q',gram:'g'}[s]][l]?.length){box.innerHTML=head(Object.keys(lore.q).length?tx('Для этого уровня раздел пока не готов.','This section is not ready for this level yet.'):tx('Загружаю…','Loading…'));return}
+  const a=document.activeElement,keep=box.contains(a)&&a.dataset?.k?`#page [data-k="${a.dataset.k}"]`:null;
+  if(s==='cards'){const cs=lore.cards[l],R=Math.ceil(cs.length/5);
+    box.innerHTML=head(tx('Нажмите на карточку, чтобы открыть её крупно.','Tap a card to open it full size.'))+[['v',tx('Глаголы','Verbs')],['g',tx('Слова грамматики','Grammar words')],['t',tx('Темы','Topics')]].map(([k,t])=>`<h3 class="g">${t}</h3><div class="cardsg">`+cs.filter(c=>c[1]===k).map(c=>{const i=c[0]-1;return`<button data-act="card" data-n="${c[0]}"><span class="im" style="background-image:url(cards/${l}${cardV()}.webp);background-position:${i%5*25}% ${R>1?Math.floor(i/5)/(R-1)*100:0}%"></span><span class="cp"><span class="han" lang="zh-CN">${esc(c[2])}</span><span>${esc(cardName(c))}</span></span></button>`}).join('')+'</div>').join('')}
+  else if(s==='prac'){const p=pool('all'),ok=right(l,p),bad=pool('bad').length,pc=ok?ok===p.length?100:Math.min(99,Math.max(1,Math.round(ok/p.length*100))):0,n=prefs().en||10;
+    box.innerHTML=head(tx('Выберите иероглиф, который пропущен во фразе.','Choose the word that is missing from the sentence.'))+`<div class="pc"><b>${pc}%</b><div class="bar" role="progressbar" aria-label="${tx('Решено верно','Solved')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i style="width:${ok/p.length*100}%"></i></div></div>
+    <div class="nums"><span><b>${ok}</b>${tx('решено верно','solved')}</span><span><b>${bad}</b>${tx('с ошибкой','with a mistake')}</span><span><b>${p.length-ok-bad}</b>${tx('новых','new',{fr:'nouveaux',ko:'새 문제'})}</span></div>
+    <div class="row" style="align-items:end"><button class="pri" data-act="prac" data-k="all">${tx('Начать: ','Start: ')+nT(Math.min(n,p.length))}</button>${bad?`<button class="sec" data-act="prac" data-k="bad">${tx('Исправить ошибки: ','Fix mistakes: ')+bad}</button>`:''}
+    <label class="f">${tx('За один раз','Per session')}<select id="en">${[10,20,30].map(x=>`<option ${x===n?'selected':''}>${x}</option>`).join('')}</select></label></div>
+    <h3 class="g">${tx('По главам','By chapter')}</h3><ul class="lst">${chOf(l).map(c=>{const q=pool('ch'+c.n),r=right(l,q);return q.length?`<li><span>${c.n}. <span lang="zh-CN" style="font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">${esc(c.t)}</span></span><span class="bar"><i style="width:${r/q.length*100}%"></i></span><span class="n">${r} ${tx('из','of')} ${q.length}</span><button class="sec" data-act="prac" data-k="ch${c.n}" aria-label="${tx('Практика, глава ','Practise chapter ')+c.n}">${tx('Решать','Practise')}</button></li>`:''}).join('')}</ul>`}
+  else box.innerHTML=head(tx('Нажмите на тему, чтобы прочитать объяснение с примерами.','Tap a topic to read the explanation with examples.'))+lore.g[l].map((g,i)=>`<details class="gr" data-g="${l}-${i}" ${opened.has(l+'-'+i)?'open':''}><summary><b>${i+1}</b><span>${esc(tx(g.ru,g.en))}</span>${/[\u4e00-\u9fff]/.test(tx(g.ru,g.en))?"<i></i>":`<span class="han" lang="zh-CN">${esc(g.h)}</span>`}${ARR}</summary>${gramBody(l,i)}</details>`).join('');
+  if(keep)$(keep)?.focus({preventScroll:true})}
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.g;if(!k)return;if(e.target.open){if(!opened.has(k))anim(e.target.querySelector('.gb'),{opacity:0,transform:'translateY(-8px)'},280);opened.add(k)}else opened.delete(k)},true);
+/* крупная карточка или правило поверх страницы */
+const big={i:0,l:'1'};
+function showBig(html,txt){const d=$('#big');d.className=txt?'txt':'';d.innerHTML=html;if(!d.open)d.showModal()}
+const closeB=()=>`<div class="wi">${WANG.html()}</div><button class="sec" data-act="shutbig">${tx('Закрыть','Close')}</button>`;
+/* карточки лежат по 4 в одном файле cards/k<уровень>-<n>.json вместе со своими рисунками и текстами на всех языках */
+const cpacks={},packOf=(l,i)=>cpacks[l+i]||=fetch(`cards/k${l}-${i}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete cpacks[l+i];throw e});
+function showCard(l,n){big.i=n;big.l=l;const cs=lore.cards[l],c=cs[n-1],k=pool('c'+n,l).length;
+  showBig(`<div class="bt"><h2><span class="han" lang="zh-CN">${esc(c[2])}</span> ${esc(cardName(c))}</h2><button class="sec" data-act="cardmove" data-d="-1" aria-label="${tx('Предыдущая карточка','Previous card')}">←</button><button class="sec" data-act="cardmove" data-d="1" aria-label="${tx('Следующая карточка','Next card')}">→</button>${k&&!S?`<button class="pri" data-act="prac" data-k="c${n}" data-l="${l}">${tx('Практика','Practice')}: ${nT(k)}</button>`:''}<div class="zm"><button class="sec" data-act="zoomby" data-z="-1" aria-label="${tx('Уменьшить','Zoom out',{fr:'Réduire',ko:'축소'})}">−</button><button class="sec" data-act="zoomby" data-z="1" aria-label="${tx('Увеличить','Zoom in',{fr:'Agrandir',ko:'확대'})}">+</button></div>${closeB()}</div><div class="pic"><div class="cd" data-act="zoom" role="img" aria-label="${esc(tx('Карточка-схема ','Picture card ')+c[2]+', '+cardName(c))}"></div></div>`);
+  const box=$('#big .cd');box.style.opacity=0;zoom.at=performance.now();zoomTo(1);
+  packOf(l,n-1>>2).then(p=>box.isConnected&&drawCard(box,p.c[(n-1)%4],p.i,UI,TR)).then(()=>{if(!box.isConnected)return;zoomTo(zoom.k);box.style.opacity='';anim(box,{opacity:0},200)}).catch(()=>{if(box.isConnected)box.parentNode.innerHTML=`<p class="note">${tx('Карточка не загрузилась. Закройте её и откройте ещё раз.','The card did not load. Close it and open it again.')}</p>`})}
+/* Увеличение: 1 значит карточка целиком в окне, меньше не бывает, больше до ширины 2400. Размер ставим числом, чтобы он не зависел от того, как телефон считает высоту экрана.
+   Палец: два пальца или двойное касание; мышь: щелчок или колесо с Ctrl; кнопки − и + работают везде */
+const zoom={k:1,fit:0,at:0,tap:0};
+function zoomFit(){const pic=$('#big .pic');if(!pic)return 0;const h=Math.min(innerHeight,screen.height||1e5)*.96-$('#big .bt').offsetHeight-46;pic.style.maxHeight=Math.max(150,Math.floor(h))+'px';return Math.floor(Math.max(200,Math.min(pic.clientWidth,Math.floor(h)*1400/990)))}
+function zoomTo(k,x,y){const pic=$('#big .pic'),cd=$('#big .cd');if(!cd)return;const fit=zoom.fit=zoomFit(),max=Math.max(2,2400/fit),a=pic.getBoundingClientRect(),b=cd.getBoundingClientRect();
+  x??=a.left+a.width/2;y??=a.top+a.height/2;const px=(x-b.left)/(b.width||1),py=(y-b.top)/(b.height||1);
+  k=zoom.k=Math.min(max,Math.max(1,k));if(k<1.03)k=zoom.k=1;const w=Math.round(fit*k);cd.style.width=w+'px';cd.style.height=Math.round(w*990/1400)+'px';
+  cd.shadowRoot?.querySelector('article')?.style.setProperty('--k',w/1400);pic.classList.toggle('z',k>1);
+  if(k>1){const c=cd.getBoundingClientRect();pic.scrollLeft+=c.left+px*w-x;pic.scrollTop+=c.top+py*c.height-y}else pic.scrollLeft=pic.scrollTop=0;
+  const[m,p]=document.querySelectorAll('#big .zm button');if(m){m.disabled=k<=1;p.disabled=k>=max}}
+addEventListener('resize',()=>{if($('#big').open)zoomTo(zoom.k)});
+{const d=$('#big');let p=null;const gap=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),mid=e=>[(e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2];
+  d.addEventListener('touchstart',e=>{p=e.touches.length===2&&$('#big .cd')?[gap(e)||1,zoom.k]:null;if(p){e.preventDefault();zoom.tap=0}},{passive:false});
+  d.addEventListener('touchmove',e=>{if(p&&e.touches.length===2){e.preventDefault();zoomTo(p[1]*gap(e)/p[0],...mid(e))}},{passive:false});
+  for(const t of ['touchend','touchcancel'])d.addEventListener(t,()=>{if(p)zoom.at=performance.now();p=null});
+  d.addEventListener('wheel',e=>{if(e.ctrlKey&&$('#big .cd')){e.preventDefault();zoomTo(zoom.k*Math.exp(-e.deltaY/300),e.clientX,e.clientY)}},{passive:false})}
+/* касание, которым карточку открыли, и случайное одиночное касание её не увеличивают */
+function zoomTap(e){const n=performance.now();if(n-zoom.at<450)return;if(e.pointerType==='touch'||!e.pointerType&&touch.matches){const two=n-zoom.tap<350;zoom.tap=two?0:n;if(!two)return}zoomTo(zoom.k>1?1:Math.max(2,1500/zoom.fit),e.clientX,e.clientY)}
+function turnCard(d){const n=lore.cards[big.l].length;showCard(big.l,(big.i-1+d+n)%n+1);anim($('#big .pic'),{opacity:0,transform:`translateX(${d*24}px)`},240)}
+/* ---------- решение заданий ---------- */
+const mix=a=>{for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+function startEx(key,l=lvOf()){const g=got(l),rank=q=>g[q.i]===0?0:g[q.i]===1?2:1;
+  /* сначала прошлые ошибки, потом новые, потом решённые */
+  const p=mix([...pool(key,l)]).sort((a,b)=>rank(a)-rank(b)).slice(0,prefs().en||10);if(!p.length)return;
+  if($('#big').open)$('#big').close();
+  S={ex:key,l,q:mix(p).map(q=>({...q,o:mix([q.a,...q.d])})),all:p.length,n:p.length,ok:0,miss:[],open:false,log:[],pick:null,yes:0,done:0};tour++;study()}
+const full=q=>q.t?q.h||KEY.get(q.k).g:q.z.replace('_',q.a);
+function exPick(i){const q=S?.q[0];if(!q||S.open||!q.o[i])return;S.pick=q.o[i];S.open=true;const ok=S.pick===q.a;
+  if(!q.again){save('q-'+S.l,{c:{[q.i]:ok?1:0}});if(ok)S.ok++;else S.miss.push(q)}
+  if(!ok){S.q.push({...q,again:1,o:mix([...q.o])});S.all++}
+  study();$('#study .nx .pri')?.focus();if(prefs().snd!=='off')exSay(q,true)}
+function exNext(){if(!S?.open)return;hush();S.log.push(1);S.q.shift();S.open=false;S.pick=null;study()}
+function exKey(e,k){const m=k.match(/^(?:Digit|Numpad)([1-4])$/);
+  if(m)exPick(m[1]-1);else if(k==='Enter'||k==='Space'){if(e.target.closest?.('button'))return;e.preventDefault();exNext()}
+  else if(k==='KeyS'&&S.open)exSay(S.q[0]);else if(k==='KeyT'&&$('[data-act=extr]'))exActs.extr();else if(k==='Escape')quit()}
+function drawEx(box){const q=S.q[0],n=S.log.length;
+  const top=`<div class="top"><button data-act="quit">${tx('Закончить','Finish')}</button><div class="bar" role="progressbar" aria-label="${tx('Пройдено','Done')}" aria-valuemin="0" aria-valuenow="${n}" aria-valuemax="${S.all}"><i style="width:${n/S.all*100}%"></i></div><span>${n} ${tx('из','of')} ${S.all}</span></div>`;
+  if(!q){const left=pool(S.ex,S.l).filter(x=>got(S.l)[x.i]!==1).length;
+    box.innerHTML=top+`<div class="done" id="cardBox"><div><h2>${tx('Готово!','Done!')}</h2><p>${tx('Верно с первого раза: ','Right first time: ')+S.ok+tx(' из ',' of ')+S.n}.</p>${S.miss.length?`<p>${tx('Здесь были ошибки, эти задания встретятся ещё раз:','These had mistakes and will come up again:')}</p><ul>`+S.miss.map(x=>`<li><span class="han" lang="zh-CN" style="font-size:23px">${esc(full(x))}</span><br>${esc(tr(x))}</li>`).join('')+'</ul>':''}<div class="row" style="justify-content:center">${left?`<button class="pri" data-act="exmore">${tx('Ещё задания','More tasks')}</button><button class="sec" data-act="quit">${tx('Закончить','Finish')}</button>`:`<button class="pri" data-act="quit">${tx('Закончить','Finish')}</button>`}</div></div></div><div class="foot"></div>`;box.querySelector('.pri').focus();return}
+  if(q.t)return drawKeyEx(box,q,top);
+  const o=S.open,ok=S.pick===q.a,py=prefs().py||o,gi=(lore.g[S.l]||[]).map((g,i)=>[g.k.indexOf(q.a),i]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0])[0]?.[1]??-1;
+  box.innerHTML=top+`<div class="ex"><div class="box"><p class="z" lang="zh-CN">${esc(q.z).replace('_',`<u class="${o?'ok':''}">${o?esc(q.a):'　'}</u>`)}</p>${py?`<p class="pin">${esc(o?q.p:q.g)}</p>`:''}${prefs().noTr&&!o?'':`<p class="tr">${esc(tr(q))}</p>`}</div>
+  <div class="opts">${q.o.map((x,i)=>`<button data-act="opt" data-i="${i}" lang="zh-CN" ${o?'disabled':''} class="${o?x===q.a?'ok':x===S.pick?'no':'':''}">${esc(x)}${o?`<small>${esc(q.ap[x])}</small>`:`<kbd>${i+1}</kbd>`}</button>`).join('')}</div>
+  ${o?`<p class="res ${ok?'ok':'no'}" role="status">${ok?tx('Верно!','Correct!'):tx('Правильно: ','The answer is ')+esc(q.a)+tx('. Это задание вернётся в конце.','. This task comes back at the end.')}</p><div class="nx"><button class="pri" data-act="exnext">${tx('Дальше','Next')}</button>${gi>=0?`<button class="sec" data-act="exrule" data-i="${gi}">${tx('Правило','Rule')}</button>`:''}${q.c?`<button class="sec" data-act="excard">${tx('Карточка-схема','Picture card')}</button>`:''}</div>`:`<p class="how">${tx('Какое слово пропущено?','Which word is missing?')}</p>`}</div>
+  <div class="foot">${o?`<button data-act="exsay">${tx('Послушать','Listen')}<kbd>S</kbd></button>`:`<button data-act="expin" aria-pressed="${!!prefs().py}">${prefs().py?tx('Скрыть пиньинь','Hide pinyin'):tx('Показать пиньинь','Show pinyin')}</button>${trB()}`}</div>`}
+/* подсказка с переводом: выключенная остаётся выключенной и дальше, после ответа перевод виден всегда */
+const trB=()=>`<button data-act="extr" aria-pressed="${!prefs().noTr}">${prefs().noTr?tx('Показать перевод','Show translation'):tx('Скрыть перевод','Hide translation')}<kbd>T</kbd></button>`;
+const exActs={menu:()=>menu(),wang(){const a=['真好','加油','你真棒','吃了吗？','慢慢来'].filter(x=>x!==$('#wang-n .wq').textContent);wHi('ok',a[Math.floor(Math.random()*a.length)],2200)},extr(){save('prefs',{noTr:!prefs().noTr});study();$('[data-act=extr]').focus()},keyopen:b=>{big.i=0;const k=KEY.get(+b.dataset.n);showBig(`<div class="bt"><h2>${tx('Ключ','Radical')} <span class="han" lang="zh-CN">${esc(k.g)}</span></h2>${closeB()}</div>${keyBox(k)}`,true)},prac:b=>startEx(b.dataset.k,b.dataset.l||lvOf()),card:b=>showCard(lvOf(),+b.dataset.n),cardmove:b=>{const d=+b.dataset.d;turnCard(d);$(`#big [data-d="${d}"]`).focus()},shutbig(){$('#big').close()},zoom:(b,e)=>zoomTap(e),zoomby:b=>zoomTo(zoom.k*(b.dataset.z>0?1.5:1/1.5)),
+  opt:b=>exPick(+b.dataset.i),exnext:exNext,exmore(){const{ex,l}=S;S=null;startEx(ex,l)},exsay(){exSay(S.q[0])},expin(){save('prefs',{py:!prefs().py});study();$('[data-act=expin]').focus()},
+  excard(){showCard(S.l,S.q[0].c)},exrule(b){big.i=0;const g=lore.g[S.l][b.dataset.i];showBig(`<div class="bt"><h2>${esc(tx(g.ru,g.en))}</h2>${closeB()}</div>${gramBody(S.l,+b.dataset.i)}`,true)}};
+
+/* ---------- чтение ----------
+   read.json = {t:{уровень:[{t:[название], n:[его перевод ru,en,fr,ko], a:автор, p:[[фраза]], s:[когда звучит название и каждая фраза, конец]}]}, x:{слово не из списка HSK:[пиньинь,ru,en,fr,ko]}},
+   фраза = [[знак или [слово,пиньинь]], ru, en, fr, ko]. Собирает app-source/read/build.py, голос в audio/r-<уровень>-<номер>.mp3, вид в read.css */
+let texts={t:{},x:{}},RW=null,rA=null,rOn=-1,rEnd=0,rUrl={},rTok=0,rTick=0;
+const TI=()=>LANGS.findIndex(x=>x[0]===TR),rText=()=>texts.t[lvOf()]?.[textOf(cur)-1],rKey=()=>lvOf()+'-'+textOf(cur),rHan=a=>a.map(k=>Array.isArray(k)?k[0]:k).join('');
+const rSents=t=>[t.t,...t.p.flatMap(p=>p.map(s=>s[0]))],rLen=t=>[...t.p.flatMap(p=>p.map(s=>rHan(s[0]))).join('').matchAll(/[\u4e00-\u9fff]/g)].length;
+/* слово из текста → карточка из списка HSK с тем же чтением; варианты вида 没（有） подходят и так, и так */
+let rMap=null;function rWord(h,p){if(rMap?.n!==words.length){rMap={n:words.length,m:new Map()};for(const w of words)for(const v of new Set([w.h,w.h.replace(/（.*?）/g,''),w.h.replace(/[（）]/g,'')]))(rMap.m.get(v)||rMap.m.set(v,[]).get(v)).push(w)}
+  const a=rMap.m.get(h);return a&&(a.find(w=>flatPin(w.p)===flatPin(p))||a[0])}
+function rTokens(a,i){const out=[];let buf='',open=false;const flush=()=>{if(buf)out.push(`<span class="n">${buf}</span>`);buf=''};
+  a.forEach((k,j)=>{if(!Array.isArray(k)){const c=k.match(/[“‘（《]*$/).index;buf+=esc(k.slice(0,c));if(c<k.length){flush();buf=esc(k.slice(c));open=true}return}
+    if(!open)flush();open=false;const on=RW&&RW[0]===i&&RW[1]===j;
+    buf+=`<button data-act="rword" data-i="${i}" data-j="${j}" class="${on?'on':''}" aria-pressed="${!!on}"><small lang="zh-Latn">${esc(k[1])}</small>${esc(k[0])}</button>`});flush();return out.join('')}
+const PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15l12-7.500z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.500h4v15H6zM14 4.500h4v15h-4z"/></svg>';
+function readPage(){const l=lvOf(),L=texts.t[l],box=$('#page'),t=rText(),rd=prefs().rd||{},ti=TI(),hsk=esc(nameOf(baseOf(cur)));
+  const head=(a,b)=>`<div class="hd"><h2 class="t">${hsk}${a}</h2><p class="sub">${b}</p></div>`;
+  if(!L){box.innerHTML=head(`<span class="ru">${SEC().read[0]}</span>`,tx('Загружаю…','Loading…'));return}
+  if(!t){patch(box,head(`<span class="ru">${SEC().read[0]}</span>`,tx('Короткие тексты из слов этого уровня. Пиньинь и перевод включаются кнопками.','Short texts built from the words of this level. Pinyin and translation can be switched on.',{fr:'De courts textes avec les mots de ce niveau. Le pinyin et la traduction s’affichent à la demande.',ko:'이 급수의 단어로 쓴 짧은 글입니다. 병음과 번역은 버튼으로 켤 수 있습니다.'}))+`<div class="rlist">${L.map((x,i)=>`<button data-go="hsk-${l}-read-${i+1}"><b>${i+1}</b><span class="han" lang="zh-CN">${esc(rHan(x.t))}</span><span class="tt" lang="${TR}">${esc(x.n[ti])}</span><small>${rLen(x)} ${tx('иероглифов','characters',{fr:'caractères',ko:'자'})}${x.a?' · '+esc(x.a):''}</small>${rd[l+'-'+(i+1)]?`<span class="ck" role="img" aria-label="${tx('Прочитано','Read',{fr:'Lu',ko:'읽음'})}">${OK}</span>`:'<span></span>'}</button>`).join('')}</div>`);return}
+  const n=textOf(cur),pf=prefs(),done=!!rd[rKey()];let i=0;
+  const sent=s=>{i++;return`<span class="s${rOn===i?' on':''}" data-s="${i}">${rTokens(s[0],i)}<em lang="${TR}">${esc(s[ti+1])}</em></span>`};
+  patch(box,head(`<span lang="zh-CN" class="rh${rOn===0?' on':''}">${esc(rHan(t.t))}</span>`,esc(t.n[ti])+(t.a?' · '+esc(t.a):''))+`<button class="rback" data-go="hsk-${l}-read">${ARR}${tx('Все тексты','All texts',{fr:'Tous les textes',ko:'모든 글'})}</button>
+  <div class="rt${pf.rp?' py':''}${pf.rt?' tr':''}" lang="zh-CN">${t.p.map(p=>`<p>${p.map(sent).join('')}</p>`).join('')}</div>
+  <div class="rend"><button class="${done?'sec':'pri'}" data-act="rdone" aria-pressed="${done}">${done?OK+tx('Прочитано','Read',{fr:'Lu',ko:'읽음'}):tx('Отметить прочитанным','Mark as read',{fr:'Marquer comme lu',ko:'읽음으로 표시'})}</button>${L[n]?`<button class="sec" data-go="hsk-${l}-read-${n+1}">${tx('Следующий текст','Next text',{fr:'Texte suivant',ko:'다음 글'})}</button>`:''}</div>
+  <div class="rdock">${rCard(t,ti)}<div class="pl"><button class="pri" data-act="rplay" aria-label="${rPlaying()?tx('Пауза','Pause',{ko:'일시 정지'}):tx('Слушать','Listen',{fr:'Écouter',ko:'듣기'})}">${rPlaying()?PAUSE:PLAY}<span>${rPlaying()?tx('Пауза','Pause',{ko:'일시 정지'}):tx('Слушать','Listen',{fr:'Écouter',ko:'듣기'})}</span></button><button class="sec" data-act="rslow" aria-pressed="${!!pf.rs}">${tx('Медленно','Slow',{fr:'Lent',ko:'천천히'})}</button><i></i><button class="sec" data-act="rpin" aria-pressed="${!!pf.rp}">${tx('Пиньинь','Pinyin',{ko:'병음'})}</button><button class="sec" data-act="rtr" aria-pressed="${!!pf.rt}">${tx('Перевод','Translation')}</button></div></div>`)}
+/* карточка слова, на которое нажали */
+function rCard(t,ti){if(!RW)return'<div hidden></div>';const s=t.p.flat()[RW[0]-1],k=s?.[0][RW[1]];if(!k)return'<div hidden></div>';
+  const[h,p]=k,w=rWord(h,p),x=texts.x[h],r=w?w.r:x?.[ti+1]||'',c=w&&st(w)===0;
+  return`<div class="rw" role="status"><div class="wd"><span class="han" lang="zh-CN">${esc(h)}</span><button class="ico" data-act="rsay" aria-label="${tx('Послушать','Listen to')} ${esc(h)}">${SPK}</button></div><div class="ds"><span class="pin">${esc(p)}</span><span lang="${TR}">${esc(r)}</span></div><div class="ac">${w?`<button class="sec" data-act="rmark" aria-pressed="${c}">${c?tx('В повторении','In review',{fr:'À revoir',ko:'복습 목록에 있음'}):tx('Повторить','Review')}</button>`:''}<button class="ico" data-act="rshut" aria-label="${tx('Закрыть','Close')}"><svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="ph"><button class="ico" data-act="rsent" aria-label="${tx('Послушать фразу','Listen to the sentence',{fr:'Écouter la phrase',ko:'문장 듣기'})}">${SPK}</button><span lang="${TR}">${esc(s[ti+1])}</span></div></div>`}
+/* голос: один проигрыватель. Телефон разрешает звук только во время нажатия, поэтому сразу пускаем тишину, а запись подставляем, когда загрузится */
+const rPlaying=()=>rEnd>0;
+function rStop(){rTok++;clearInterval(rTick);const was=rEnd;rEnd=0;try{rA?.pause()}catch{}if(was)rShow(rOn)}
+function rLeave(){rStop();rOn=-1;RW=null}
+function rShow(i,move){rOn=i;if(secOf(cur)!=='read'||!textOf(cur)||S)return;readPage();
+  if(move){const e=$(`#page .s[data-s="${i}"]`),b=$('#page .rdock')?.getBoundingClientRect().top||innerHeight,r=e?.getBoundingClientRect();if(r&&(r.top<$('main').getBoundingClientRect().top+10||r.bottom>b-10))$('main').scrollBy({top:r.top-(b-r.height)/2,behavior:calm.matches?'auto':'smooth'})}}
+function rPlay(from,one){hush();const t=rText(),k=rKey();if(!t?.s)return;const my=rTok;rEnd=one?t.s[from+1]:t.s.at(-1);if(rEnd<=0)return;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  rA??=new Audio();const start=()=>{rA.playbackRate=prefs().rs?.75:1;rA.preservesPitch=true;rA.currentTime=t.s[from];
+    return rA.play().then(()=>{if(my!==rTok)return;clearInterval(rTick);rTick=setInterval(()=>{if(my!==rTok)return;const c=rA.currentTime+.05;
+      if(rA.ended||c>=rEnd-.02){rStop();if(!one){rOn=-1;rShow(-1)}return}
+      const i=t.s.findLastIndex(x=>x<=c);if(i!==rOn)rShow(i,true)},80)})};
+  const fail=()=>{if(my!==rTok)return;rStop();say(tx('Запись не включилась. Нажмите ещё раз.','The recording did not start. Tap again.',{fr:'L’enregistrement n’a pas démarré. Appuyez à nouveau.',ko:'녹음이 재생되지 않았습니다. 다시 눌러 주세요.'}))};
+  rShow(from,true);
+  if(rA.src&&rA.src===rUrl[k]&&rA.readyState)return start().catch(fail);
+  rA.src=still.u??=still();rA.play().catch(()=>{});
+  const load=rUrl[k]?Promise.resolve(rUrl[k]):fetch(`audio/r-${k}.mp3`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>rUrl[k]=URL.createObjectURL(b));
+  load.then(u=>{if(my!==rTok)return;return new Promise((ok,no)=>{rA.onloadedmetadata=ok;rA.onerror=no;rA.src=u}).then(()=>my===rTok&&start())}).catch(fail)}
+const rFocus=a=>$(`#page [data-act=${a}]`)?.focus({preventScroll:true});
+const rActs={rword(b){const i=+b.dataset.i,j=+b.dataset.j,same=RW&&RW[0]===i&&RW[1]===j;RW=same?null:[i,j];if(!same&&prefs().snd!=='off')rActs.rsay();readPage();
+    if(RW){const e=$('#page .rt button.on'),d=$('#page .rdock').getBoundingClientRect().top,r=e.getBoundingClientRect();if(r.bottom>d-8)$('main').scrollBy({top:r.bottom-d+24,behavior:calm.matches?'auto':'smooth'})}},
+  rsay(){const k=rText().p.flat()[RW[0]-1][0][RW[1]],w=rWord(...k);speak(w||{h:k[0],k:'r:'+k[0]},true)},
+  rshut(){const q=RW;RW=null;readPage();$(`#page .rt [data-i="${q[0]}"][data-j="${q[1]}"]`)?.focus({preventScroll:true})},
+  rmark(){const w=rWord(...rText().p.flat()[RW[0]-1][0][RW[1]]);mark(w.k,st(w)===0?1:0);nav();readPage()},
+  rsent(){rPlay(RW[0],true)},rplay(){if(rPlaying())hush();else rPlay(rOn>0&&rA?.src===rUrl[rKey()]?rOn:0)},
+  rslow(){save('prefs',{rs:!prefs().rs});if(rA)rA.playbackRate=prefs().rs?.75:1;readPage()},rpin(){save('prefs',{rp:!prefs().rp});readPage()},rtr(){save('prefs',{rt:!prefs().rt});readPage()},
+  rdone(){const k=rKey();save('prefs',{rd:{[k]:prefs().rd?.[k]?0:1}});readPage()}};
+
+/* ---------- изучение ключей ----------
+   keys.json = {p:[{ru, en, k:[{n:номер ключа Канси, g:знак, f:формы в составе, p:пиньинь, s:число черт, ru, en, o:[откуда взялся ru, en],
+     e:[{h, p, ru, en, w:[почему здесь этот ключ ru, en], s:[часть, её пиньинь, 1 звучит похоже | 0 чтения разошлись]}]}]}],
+     q:[{i:код, t:m значение ключа | k какой ключ в иероглифе | s ключ + часть со звуком | w в каком иероглифе ключ, s:урок, k:ключ, h:иероглиф, a:ответ, d:[лишние]}]}
+   Собирает app-source/keys/mk.py. Ответы лежат в q-keys, экран занятия общий с практикой */
+let keys={p:[],q:[]};const KEY=new Map();
+const keyPool=k=>{if(k==='bad'){const g=got('keys');return keys.q.filter(q=>g[q.i]===0)}const n=+k.slice(1);return/^s/.test(k)?keys.q.filter(q=>q.s===n):keys.q};
+const kPct=p=>{const n=right('keys',p);return!n?0:n===p.length?100:Math.min(99,Math.max(1,Math.round(n/p.length*100)))};
+const kForms=k=>k.f.replace('слева',tx('слева','on the left')).replace('справа',tx('справа','on the right')).split(',').filter(Boolean).join(', ');
+const nK=n=>UI==='fr'||UI==='ko'?cnt(n,'clé','clés','부수 #개'):UI==='en'?n+(n===1?' radical':' radicals'):plural(n,'ключ','ключа','ключей');
+const nS=n=>UI==='fr'||UI==='ko'?cnt(n,'trait','traits','#획'):UI==='en'?n+(n===1?' stroke':' strokes'):plural(n,'черта','черты','черт');
+const keyEx=q=>KEY.get(q.k).e.find(e=>e.h===q.h),keyTr=q=>{const x=q.h?keyEx(q):KEY.get(q.k);return td(x.ru,x.en)};
+const keyWhy=e=>tx(...e.w)+(e.s?' '+(e.s[2]?tx(`Часть ${e.s[0]} (${e.s[1]}) подсказывает звук.`,`The part ${e.s[0]} (${e.s[1]}) hints at the sound.`,{fr:`La partie ${e.s[0]} (${e.s[1]}) indique le son.`,ko:`${e.s[0]} (${e.s[1]}) 부분이 소리를 알려 줍니다.`}):tx(`Часть ${e.s[0]} (${e.s[1]}) подсказывала звук, сейчас совпадение неточное.`,`The part ${e.s[0]} (${e.s[1]}) hinted at the sound; today the match is only rough.`,{fr:`La partie ${e.s[0]} (${e.s[1]}) indiquait le son ; aujourd’hui la ressemblance n’est qu’approximative.`,ko:`${e.s[0]} (${e.s[1]}) 부분이 소리를 나타냈지만 지금은 발음이 정확히 맞지 않습니다.`})):'');
+const exSay=(q,auto)=>{if(!q.t){hush();return robot(full(q),auto)}const h=full(q);speak(byHan.get(h)||{h,k:h},auto)};
+function keysNav(){if(!keys.p.length)return'';const o=isOpen('keys'),t=o?tx('Скрыть уроки по ключам','Hide radical lessons'):tx('Показать уроки по ключам','Show radical lessons');
+  const b=(id,ic,nm,p,c)=>`<button ${c?'class="ch"':''} data-go="${id}" ${cur===id?'aria-current="page"':''}><span class="han">${ic}</span><span class="nm">${esc(nm)}</span><em>${p}%</em><span class="ln"><i style="width:${p}%"></i></span></button>`;
+  return`<div class="lv">${b('keys','部',nameOf('keys'),kPct(keys.q))}<button class="arr" data-act="topics" data-l="keys" aria-expanded="${o}" aria-label="${t}" title="${t}">${ARR}</button></div><div class="topics${o?' on':''}" ${o?'':'inert'}><div>${keys.p.map((x,i)=>b('keys-'+(i+1),i+1,tx(x.ru,x.en),kPct(keyPool('s'+(i+1))),1)).join('')}</div></div>`}
+function keyBox(k){const f=kForms(k),ex=k.e.map(e=>`<li><button class="ico" data-say="${esc(e.h)}" aria-label="${tx('Послушать','Listen to')} ${esc(e.h)}">${SPK}</button><span class="kh han" lang="zh-CN">${esc(e.h)}</span><span><span class="pin">${esc(e.p)}</span> <b>${esc(td(e.ru,e.en))}</b><span class="tr">${esc(keyWhy(e))}</span></span></li>`).join('');
+  return`<div class="ky"><div class="kg"><span class="han" lang="zh-CN">${esc(k.g)}</span><button class="ico" data-say="${esc(k.g)}" aria-label="${tx('Послушать','Listen to')} ${esc(k.g)}">${SPK}</button></div><div class="kb"><h3>${esc(cap1(td(k.ru,k.en)))} <span class="pin">${esc(k.p)}</span></h3>
+  <p class="note">${nS(k.s)}, ${tx('номер в таблице Канси','Kangxi number')} ${k.n}${f?`. ${tx('Другие виды','Other forms')}: <span class="han kf" lang="zh-CN">${esc(f)}</span>`:''}</p><p>${esc(tx(...k.o))}</p>${ex?`<ul class="exs kx">${ex}</ul>`:''}</div></div>`}
+const pracB=(k,t,c='pri')=>`<button class="${c}" data-act="prac" data-l="keys" data-k="${k}">${t}</button>`;
+const enSel=()=>`<label class="f">${tx('Заданий за раз','Tasks per session')}<select id="en">${[10,20,30].map(n=>`<option ${n===(prefs().en||10)?'selected':''}>${n}</option>`).join('')}</select></label>`;
+function keysPage(){const box=$('#page'),i=+cur.split('-')[1]-1,L=keys.p[i];
+  if(!keys.p.length){box.innerHTML=`<div class="hd"><h2 class="t">${nameOf('keys')}</h2><p class="sub">${tx('Загружаю…','Loading…')}</p></div>`;return}
+  if(cur!=='keys'&&!L){cur='keys';return draw()}
+  if(L){const p=keyPool('s'+(i+1)),n=right('keys',p);
+    box.innerHTML=`<div class="hd"><h2 class="t">${tx('Ключи, урок','Radicals, lesson')} ${i+1}<span class="ru">${esc(tx(L.ru,L.en))}</span></h2><p class="sub">${nK(L.k.length)}. ${tx('Верных ответов в практике: ','Right answers in practice: ')}${n} ${tx('из','of')} ${p.length}.</p></div>
+    <div class="row" style="align-items:end;margin-bottom:22px">${pracB('s'+(i+1),tx('Практика по уроку','Lesson practice'))}<button class="sec" data-go="keys">${tx('Все уроки','All lessons')}</button>${enSel()}</div>
+    ${L.k.map(keyBox).join('')}<div class="row" style="margin-top:24px">${pracB('s'+(i+1),tx('Практика по уроку','Lesson practice'))}${keys.p[i+1]?`<button class="sec" data-go="keys-${i+2}">${tx('Следующий урок','Next lesson')}: ${esc(tx(keys.p[i+1].ru,keys.p[i+1].en))}</button>`:''}</div>`;return}
+  const p=kPct(keys.q),n=right('keys',keys.q),bad=keyPool('bad').length,next=keys.p.findIndex((_,j)=>kPct(keyPool('s'+(j+1)))<100);
+  box.innerHTML=`<div class="hd"><h2 class="t">${nameOf('keys')}<span class="ru">${tx('от простых к сложным','from easy to hard')}</span></h2><p class="sub">${tx('Ключ это часть иероглифа, которая намекает на смысл. Вторая часть часто подсказывает звук.','A radical is the part of a character that hints at its meaning. The other part often hints at the sound.')}</p></div>
+  <div class="pc"><b>${p}%</b><div class="bar" role="progressbar" aria-label="${tx('Пройдено','Done')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${n/keys.q.length*100}%"></i></div></div><p class="note" style="margin-bottom:18px">${nK(KEY.size)}. ${tx('Верных ответов: ','Right answers: ')}${n} ${tx('из','of')} ${keys.q.length}.</p>
+  <div class="row" style="align-items:end">${next>=0?`<button class="pri" data-go="keys-${next+1}">${n?tx('Продолжить, урок','Continue, lesson'):tx('Начать, урок','Start, lesson')} ${next+1}</button>`:''}${pracB('all',tx('Практика по всем ключам','Practise all radicals'),'sec')}${bad?pracB('bad',tx('Мои ошибки: ','My mistakes: ')+bad,'sec'):''}${enSel()}</div>
+  ${keys.p.map((x,j)=>`<h3 class="g kl"><button data-go="keys-${j+1}">${j+1}. ${esc(tx(x.ru,x.en))}</button><em>${kPct(keyPool('s'+(j+1)))}%</em></h3><div class="kt">${x.k.map(k=>`<button data-act="keyopen" data-n="${k.n}"><span class="han" lang="zh-CN">${esc(k.g)}</span><small>${esc(td(k.ru,k.en))}</small></button>`).join('')}</div>`).join('')}
+  <p class="note" style="margin-top:26px">${tx('Объяснения помогают запомнить. Происхождение части знаков учёные толкуют по-разному. Состав иероглифов сверен с','The explanations are there to help you remember. Scholars disagree about the origin of some characters. Character structure was checked against')} <a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener" style="color:inherit">Make Me a Hanzi</a>.</p>`}
+function drawKeyEx(box,q,top){const o=S.open,ok=S.pick===q.a,k=KEY.get(q.k),e=q.h&&keyEx(q),py=prefs().py||o,mean=x=>td(x.ru,x.en);
+  const face=q.t==='s'&&!o?`<u>　</u> + ${esc(e.s[0])}`:q.t==='w'&&!o?'':esc(q.h||k.g),shape=x=>{const f=x.f.split(',').map(y=>y.replace(/ .*/,'')).filter(Boolean)[0];return esc(x.g)+(f&&f!==x.g?`<span class="kf2">${esc(f)}</span>`:'')};
+  const ask={m:tx('Что значит этот ключ?','What does this radical mean?'),k:tx('Какой ключ стоит в этом иероглифе?','Which radical is in this character?'),s:tx('Какой ключ подходит по смыслу?','Which radical fits the meaning?'),w:tx('В каком иероглифе стоит этот ключ?','Which character has this radical?')}[q.t];
+  const lab=x=>q.t==='m'?esc(mean(KEY.get(x))):q.t==='w'?esc(x):shape(KEY.get(x)),sm=x=>o?`<small>${q.t==='m'?esc(KEY.get(x).g):q.t==='w'?'':esc(mean(KEY.get(x)))}</small>`:'';
+  const line=q.t==='k'&&!o&&prefs().noTr?'':q.t==='m'?o?mean(k)+'. '+tx(...k.o):'':q.t==='w'&&!o?tx('Ключ: ','Radical: ')+mean(k):mean(e);
+  box.innerHTML=top+`<div class="ex kq"><div class="box">${face?`<p class="z" lang="zh-CN">${face}</p>`:`<p class="z" lang="zh-CN">${shape(k)}</p>`}${(q.t==='s'||py)&&!(q.t==='w'&&!o)?`<p class="pin">${esc(e?e.p:k.p)}</p>`:''}${line?`<p class="tr">${esc(line)}</p>`:''}${o&&e?`<p class="tr why">${esc(keyWhy(e))}</p>`:''}</div>
+  <div class="opts${q.t==='m'?' tx':''}">${q.o.map((x,i)=>`<button data-act="opt" data-i="${i}" ${q.t==='m'?'':'lang="zh-CN"'} ${o?'disabled':''} class="${o?x===q.a?'ok':x===S.pick?'no':'':''}">${lab(x)}${o?sm(x):`<kbd>${i+1}</kbd>`}</button>`).join('')}</div>
+  ${o?`<p class="res ${ok?'ok':'no'}" role="status">${ok?tx('Верно!','Correct!'):tx('Неверно. Это задание вернётся в конце.','Not quite. This task comes back at the end.')}</p><div class="nx"><button class="pri" data-act="exnext">${tx('Дальше','Next')}</button><button class="sec" data-act="keyopen" data-n="${k.n}">${tx('О ключе','About')} <span class="han" lang="zh-CN">${esc(k.g)}</span></button></div>`:`<p class="how">${ask}</p>`}</div>
+  <div class="foot">${o?`<button data-act="exsay">${tx('Послушать','Listen')}<kbd>S</kbd></button>`:q.t==='s'||q.t==='w'?'':`<button data-act="expin" aria-pressed="${!!prefs().py}">${prefs().py?tx('Скрыть пиньинь','Hide pinyin'):tx('Показать пиньинь','Show pinyin')}</button>${q.t==='k'?trB():''}`}</div>`}
+
+/* ---------- окна ---------- */
+function dlg(html,submit){const d=$('#dlg');d.innerHTML=`<div class="wi">${WANG.html()}</div>`+html;d.querySelector('form').onsubmit=e=>{e.preventDefault();submit(d)};d.showModal();d.querySelector('input,textarea,select,.pri')?.focus()}
+function shut(){const d=$('#dlg');if(calm.matches||!d.open)return d.close();
+  /* окно тает копией, само закрывается сразу, чтобы не мешать следующему действию */
+  const c=d.cloneNode(true),b=d.getBoundingClientRect();c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.inert=true;
+  c.style.cssText=`position:fixed;margin:0;left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;z-index:8;pointer-events:none;animation:none`;
+  d.close();document.body.append(c);const end=()=>c.remove();c.animate([{},{opacity:0,transform:'translateY(10px)'}],{duration:160,easing:'ease-in',fill:'forwards'}).finished.then(end,end)}
+const ends=t=>`<div class="row"><button class="pri">${t}</button><button type="button" class="sec" data-act="shut">${tx('Отмена','Cancel')}</button></div>`;
+function deckForm(d){
+  dlg(`<h2>${d?tx('Изменить раздел','Edit deck'):tx('Новый раздел','New deck')}</h2><form><label class="f">${tx('Название','Name')}<input id="dname" maxlength="60" required placeholder="${tx('Например: Еда, Работа, Поездка','For example: Food, Work, Travel')}" value="${esc(d?.name)}"></label>${ends(d?tx('Сохранить','Save'):tx('Создать','Create'))}${d?`<button type="button" class="err" data-act="deldeck">${tx('Удалить раздел','Delete deck')}</button>`:''}</form>`,()=>{
+    const name=$('#dname').value.trim();if(!name)return;
+    if(d){save(d.id,{name});shut();draw()}
+    else{const id='d-'+Date.now().toString(36);save(id,{name,at:Date.now(),words:{}});shut();go(id)}})}
+const CJK=/[\u3400-\u9fff\uf900-\ufaff]/;
+function parse(t){return t.split(/\n/).map(s=>s.trim()).filter(Boolean).map(s=>{
+  const m=s.match(/^[^\u3400-\u9fff]*([\u3400-\u9fff\uf900-\ufaff…]+(?:儿)?)(.*)$/);if(!m)return null;
+  const rest=m[2].replace(/^[\s\-–—|;,:=\t]+/,''),x=byHan.get(m[1]);
+  /* пиньинь: слова в начале строки, пока у них есть знаки тонов (или цифры 1–5); дальше перевод */
+  const tone=/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]|[a-zü][1-5](?![0-9])/i,parts=rest.match(/\S+\s*/g)||[];let n=0;
+  while(n<parts.length&&(tone.test(parts[n].normalize('NFC'))||/^[a-zü]{1,6}\s/i.test(parts[n])&&tone.test((parts[n+1]||'').normalize('NFC'))))n++;
+  let k=parts.slice(0,n).join('').length;if(!n&&/^[a-zü'’ ]+[А-Яа-яЁё]/i.test(rest))k=rest.search(/[А-Яа-яЁё]/);
+  const p=rest.slice(0,k).replace(/[\[\]()]/g,'').replace(/[\s\-–—|;,:=]+$/,'').trim(),r=rest.slice(k).replace(/^[\s\-–—|;,:=]+/,'').trim();
+  return{h:m[1],p:p||x?.p||'',r:r||x?.r||''}})}
+function addForm(){
+  const id=cur;
+  dlg(`<h2>${tx('Добавить слова','Add words')}</h2><form><label class="f">${tx('Слова, по одному в строке','Words, one per line')}<textarea id="bulk" rows="7" lang="zh-CN" placeholder="苹果&#10;护照 hùzhào passport"></textarea></label><p class="note">${tx('Можно писать только иероглифы: если слово есть в HSK, пиньинь и перевод подставятся сами.','Characters alone are enough: for HSK words the pinyin and translation fill in by themselves.')}</p><ul id="prev"></ul>${ends(tx('Добавить','Add'))}</form>`,()=>{
+    const a=parse($('#bulk').value).filter(Boolean);if(!a.length){$('#prev').innerHTML=`<li class="err">${tx('Впишите хотя бы одно слово иероглифами.','Enter at least one word in characters.')}</li>`;return}
+    let t=Date.now();save(id,{words:Object.fromEntries(a.map(w=>[w.h,{p:w.p,r:rawTr(w.h,w.h,w.r),t:t++}]))});shut();draw();
+    const no=a.filter(w=>!w.r).length;say(tx('Добавлено: ','Added: ')+nW(a.length)+(no?tx('. Без перевода: ','. Without translation: ')+no+tx(', его можно вписать через три точки.',', add it from the three dots.'):'.'))});
+  $('#bulk').oninput=()=>{const a=parse($('#bulk').value);$('#prev').innerHTML=a.slice(0,8).map(w=>w?`<li><span class="han" style="font-size:22px">${esc(w.h)}</span> <span class="pin">${esc(w.p)}</span> ${w.r?esc(w.r):'<span class="err">'+tx('нет перевода','no translation')+'</span>'}</li>`:'<li class="err">'+tx('В этой строке нет иероглифов','No characters in this line')+'</li>').join('')+(a.length>8?`<li class="note">${tx('и ещё','and')} ${a.length-8}${tx('',' more')}</li>`:'')}}
+function wordForm(k){
+  const w=listOf(cur).find(x=>x.k===k),h=w?.h,ds=decks().filter(d=>d.id!==baseOf(cur)),here=baseOf(cur);if(!w)return;
+  dlg(`<h2><span class="han">${esc(h)}</span> <span class="pin" style="font-weight:400">${esc(w.p)}</span></h2><form>
+  ${w.own?`<label class="f">${tx('Пиньинь','Pinyin')}<input id="wp" value="${esc(w.p)}"></label><label class="f">${tx('Перевод','Translation')}<input id="wr" value="${esc(w.r)}"></label>`:`<p style="margin:0">${esc(w.r)}</p>`}
+  <label class="f">${tx('Отметка','Mark')}<select id="ws">${[-1,0,1,2].map(s=>`<option value="${s}" ${st(w)===s?'selected':''}>${NAMES()[s]}</option>`).join('')}</select></label>
+  <label class="f">${tx('Добавить в свой раздел','Add to my deck')}<select id="wd"><option value="">${tx('не добавлять','don’t add')}</option>${ds.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}${d.words?.[k]?tx(' (уже там)',' (already there)'):''}</option>`).join('')}<option value="new">${tx('Новый раздел…','New deck…')}</option></select></label>
+  <label class="f" id="wnl" hidden>${tx('Название нового раздела','Name of the new deck')}<input id="wn" maxlength="60"></label>
+  ${ends(tx('Сохранить','Save'))}${w.own?'<button type="button" class="err" data-act="delword" data-h="'+esc(k)+'">'+tx('Убрать из раздела','Remove from deck')+'</button>':''}</form>`,()=>{
+    let{p,r}=w,to=$('#wd').value;const s=+$('#ws').value;if(s!==st(w))mark(k,s);
+    if(w.own){p=$('#wp').value.trim();r=$('#wr').value.trim();r=rawTr(k,h,r);save(here,{words:{[k]:{p,r}}})}else r=w.en??r
+    if(to==='new'){const name=$('#wn').value.trim();if(!name){$('#wn').focus();return}to='d-'+Date.now().toString(36);save(to,{name,at:Date.now(),words:{}})}
+    if(to){save(to,{words:{[k]:{h,p,r,t:Date.now()}}});say(tx('Слово '+h+' добавлено в раздел «'+nameOf(to)+'».',h+' was added to “'+nameOf(to)+'”.',{fr:h+' a été ajouté à la section « '+nameOf(to)+' ».',ko:h+': ‘'+nameOf(to)+'’ 단어장에 추가했습니다.'}))}
+    shut();draw()});
+  $('#wd').onchange=e=>{$('#wnl').hidden=e.target.value!=='new';if(e.target.value==='new')$('#wn').focus()}}
+
+/* настройки: языки меняются сразу */
+function settings(){const seg=(id,t,v)=>`<div class="f"><span id="${id}-l">${t}</span><div class="seg" role="group" aria-labelledby="${id}-l">${LANGS.map(([k,n])=>`<button type="button" data-act="lang" data-f="${id}" data-v="${k}" aria-pressed="${v===k}">${n}</button>`).join('')}</div></div>`;
+  dlg(`<h2>${tx('Настройки','Settings')}</h2><form>${seg('ui',tx('Язык интерфейса','Interface language'),UI)}${seg('tr',tx('Язык переводов','Translation language'),TR)}<p class="note">${tx('Карточки-схемы тоже слушаются этих настроек: заголовки и пояснения идут на языке интерфейса, примеры на языке переводов.','Picture cards follow these settings too: headings and notes use the interface language, examples use the translation language.')}</p><p class="note">${tx('Английские переводы слов HSK 1 и HSK 2 взяты из учебников. Русские, французские и корейские могут немного отличаться от них.','English translations of HSK 1 and HSK 2 words come from the textbooks. The Russian, French and Korean ones may differ slightly.')}</p><div class="row"><button class="pri">${tx('Готово','Done')}</button><button type="button" class="sec" data-act="hi">${tx('Показать приветствие','Show the welcome tour',{fr:'Revoir la présentation',ko:'앱 소개 다시 보기'})}</button></div></form>`,shut)}
+
+/* ---------- приветствие ----------
+   Один раз при самом первом запуске (отметка hi в настройках): выбор языка, потом 王老 рассказывает обо всём. Повторить можно из настроек.
+   Тексты в hi.js, голос в audio/hi-<язык>-<номер>.mp3, вид в hi.css */
+let H=null;const hiBuf={};
+const hiLoad=(l,i)=>hiBuf[l+i]??=fetch(`audio/hi-${l}-${i}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete hiBuf[l+i];throw e});
+const hiNew=()=>!prefs().hi&&!paths('').some(p=>/^[pqd]-/.test(p));
+const hiSys=()=>{for(const x of navigator.languages||[navigator.language]){const l=String(x).slice(0,2).toLowerCase();if(HI_T[l])return l}return'en'};
+function hiPic(i){const w=(h,f)=>esc(byHan.get(h)?.r?.split(/[;,(]/)[0].trim()||f),c=(n,R)=>`<i style="background-image:url(cards/1${cardV()}.webp);background-position:${(n-1)%5*25}% ${Math.floor((n-1)/5)/(R-1)*100}%"></i>`,R=Math.ceil((lore.cards[1]?.length||60)/5);
+  return[()=>'',
+  ()=>'<div class="h1">'+LV.map(([l,h],j)=>`<span style="--i:${j}"><b lang="zh-CN">${h}</b>HSK ${l.replace('-','–')}</span>`).join('')+'</div>',
+  ()=>`<div class="h2"><div class="ring">${RAYS}<div class="cells" lang="zh-CN">茶</div><div class="pin">chá</div></div><div class="ru">${w('茶','tea')}</div></div>`,
+  ()=>`<div class="h3"><div>${[tx('Не помню','Don’t remember'),tx('Помню','Remember'),tx('Выучил','Learned')].map((t,j)=>`<span style="--i:${j}">${t}</span>`).join('')}</div><div class="bar"><i></i></div></div>`,
+  ()=>`<div class="h4">${c(1,R)}${c(lore.cards[1]?.length||60,R)}</div>`,
+  ()=>'<div class="h5"><p lang="zh-CN">我<u><b>喝</b></u>茶。</p><div lang="zh-CN"><span>看</span><span class="ok">喝</span><span>去</span><span>买</span></div></div>',
+  ()=>'<div class="h6" lang="zh-CN"><div><b>我</b>+<b class="k">很</b>+<b>高兴</b></div><p class="y"><em>✓</em> 我很高兴。</p><p class="x"><em>✗</em> 我是高兴。</p></div>',
+  ()=>`<div class="h12"><p lang="zh-CN">${[['我们','wǒmen'],['一起','yīqǐ'],['读书','dúshū']].map(([h,p])=>`<span><small>${p}</small>${h}</span>`).join('')}<span>。</span></p><p lang="${TR}">${td('Мы читаем вместе.','We are reading together.')}</p><div><span>${tx('Пиньинь','Pinyin',{ko:'병음'})}</span><span>${tx('Перевод','Translation')}</span></div></div>`,
+  ()=>`<div class="h7"><b lang="zh-CN">氵</b>${ARR}${['河','湖','海'].map((h,j)=>`<span lang="zh-CN" style="--i:${j+1}">${h}<small lang="${TR}">${w(h,'')}</small></span>`).join('')}</div>`,
+  ()=>'<div class="h8">'+[['机票','jīpiào'],['护照','hùzhào'],['宾馆','bīnguǎn']].map(([h,p],j)=>`<p style="--i:${j}"><b lang="zh-CN">${h}</b><span class="pin">${esc(byHan.get(h)?.p||p)}</span><span>${w(h,'')}</span></p>`).join('')+'</div>',
+  ()=>`<div class="h9">${GEAR}<div>${LANGS.map(([k,n],j)=>`<span class="${k===UI?'on':''}" style="--i:${j}">${n}</span>`).join('')}</div></div>`,
+  ()=>{const li=a=>a.map((t,j)=>`<p style="--i:${j}">${OK}${t}</p>`).join(''),a=[tx('Слово','Word'),tx('Перевод','Translation')];return`<div class="h10"><div><h3>${tx('Обычная карточка','Ordinary flashcard',{fr:'Carte ordinaire',ko:'보통 카드'})}</h3>${li(a)}</div><div><h3>${tx('Здесь','Here',{fr:'Ici',ko:'이 앱'})}</h3>${li([...a,tx('Звук','Sound'),SEC().cards[0],SEC().prac[0],SEC().gram[0],SEC().read[0],tx('Изучение ключей','Radicals'),tx('Мои разделы','My decks')])}</div></div>`},
+  ()=>'<div class="h11">'+LV.map(([l],j)=>`<button data-act="hilevel" data-l="${l}" style="--i:${j}">HSK ${l.replace('-','–')}</button>`).join('')+'</div>'][i]()}
+/* рисунок за каждым шагом: номер сцены из scenes.js; -1 это выбор языка */
+const hiScene=i=>i<0?0:i===HI_T.en.length-1?SCENES.len-1:(i+1)%(SCENES.len-1);
+const NOTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5.500l11-2V16"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></svg>';
+function hiOpen(i){H={i};hush();const b=$('#hi');b.getAnimations().forEach(a=>a.cancel());b.hidden=false;b.innerHTML=`<div class="hb" aria-hidden="true"><div class="scn"></div><div class="lt a">${LANTERN}</div><div class="lt b">${LANTERN}</div></div><div class="hx"></div>`;
+  $('main').inert=$('#nav').inert=$('#bar').inert=true;$('main').classList.add('still');hiDraw();if(i>=0){hiMusic();hiSay()}else hiBuf.music??=hiFetch()}
+function hiClose(){hush();H=null;hiMusic();const b=$('#hi');$('#bar').inert=false;$('main').classList.remove('still');menuSync();if(!prefs().hi)save('prefs',{hi:1});
+  const end=()=>{if(!H){b.hidden=true;b.innerHTML=''}};calm.matches?end():b.animate([{},{opacity:0,transform:'translateY(18px)'}],{duration:220,easing:'ease-in'}).finished.then(end,end)}
+function hiDraw(turned){const B=$('#hi'),b=B.lastElementChild,i=H.i;B.scrollTop=0;paint(B.querySelector('.scn'),hiScene(i));
+  if(i<0){const g=hiSys(),t={ru:'Выберите язык',en:'Choose your language',fr:'Choisissez votre langue',ko:'언어를 선택하세요'}[g];B.setAttribute('aria-label',t);
+    b.className='hx hl';b.innerHTML=`<div class="ht"></div><div class="hg"><div class="hv">${WANG.html('float','calm','你好')}</div></div><div class="hs"><h2 lang="${g}">${t}</h2><div class="lg">${LANGS.map(([k,n])=>`<button data-act="hilang" data-v="${k}" lang="${k}" class="${k===g?'on':''}">${n}</button>`).join('')}</div></div>`;b.querySelector('.on[data-v]').focus({preventScroll:true});return}
+  const T=HI_T[UI]||HI_T.en,[h,p]=T[i],n=T.length,last=i===n-1,pic=hiPic(i);B.setAttribute('aria-label',tx('Знакомство с приложением','Getting to know the app',{fr:'Découverte de l’application',ko:'앱 소개'}));
+  const was=b.querySelector('.bar i')?.style.width,v=tx('Голос','Voice',{fr:'Voix',ko:'음성'}),m=tx('Музыка','Music',{fr:'Musique',ko:'음악'});
+  b.className='hx'+(pic?'':' solo');
+  b.innerHTML=`<div class="ht"><div class="bar" role="progressbar" aria-label="${tx('Пройдено','Done')}" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${i+1}"><i style="width:${(i+1)/n*100}%"></i></div><button class="sec" data-act="hiskip">${last?tx('Закрыть','Close'):tx('Пропустить','Skip',{fr:'Passer',ko:'건너뛰기'})}</button></div>
+  <div class="hg"><div class="hv">${WANG.html('float',!i||last?'ok':'calm',i?'':'你好')}</div>${pic?`<div class="hr"><div class="hp">${pic}</div></div>`:''}</div>
+  <div class="hs" aria-live="polite"><h2>${esc(h)}</h2><p>${esc(p)}</p></div>
+  <div class="hn"><button class="sec tg" data-act="hisnd" data-k="v" aria-pressed="${!hiOff.v}" aria-label="${v}" title="${v}">${SPK}<span>${v}</span></button><button class="sec tg" data-act="hisnd" data-k="m" aria-pressed="${!hiOff.m}" aria-label="${m}" title="${m}">${NOTE}<span>${m}</span></button><i></i>${i?`<button class="sec" data-act="himove" data-d="-1">${tx('Назад','Back',{fr:'Retour',ko:'이전'})}</button>`:''}${last?'':`<button class="pri" data-act="himove" data-d="1">${tx('Дальше','Next')}</button>`}</div>`;
+  if(was)anim(b.querySelector('.bar i'),{width:was},350);
+  anim(b.querySelector('.hr'),{clipPath:'inset(46% -20px 46% -20px)',opacity:.3},620);anim(b.querySelector('.hp'),{opacity:0},420,{delay:240,fill:'backwards'});anim(b.querySelector('.hs'),{opacity:0,transform:'translateY(12px)'},340);
+  if(!i||last)setTimeout(()=>{if(H?.i===i)WANG.set($('#hi .hv'),'calm')},2400);
+  (b.querySelector('.hn .pri')||b.querySelector('.h11 button')).focus({preventScroll:true})}
+/* музыка: народная мелодия 茉莉花, исполнение посчитано программой (app-source/hi/music.py). Играет тихо и по кругу; пока 王老 говорит, ещё тише */
+const hiOff={v:false,m:false};let hiM=null,hiVol=0;const hiFetch=()=>fetch('audio/hi-music.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>{delete hiBuf.music});
+function hiFade(to,then){clearInterval(hiVol);if(!hiM)return;hiVol=setInterval(()=>{const v=hiM.volume,d=to-v;if(Math.abs(d)<.04){hiM.volume=to;clearInterval(hiVol);then?.();return}hiM.volume=v+Math.sign(d)*.03},40)}
+function hiMusic(){if(!H||hiOff.m){hiFade(0,()=>hiM.pause());return}
+  /* телефон разрешает музыку только во время нажатия: сразу запускаем тишину, потом подставляем запись */
+  if(!hiM){hiM=new Audio(still.u??=still());hiM.loop=true;hiM.volume=0}
+  hiM.play().catch(()=>{});(hiBuf.music??=hiFetch()).then(u=>{if(!u||!H||hiOff.m)return;if(hiM.src!==u)hiM.src=u;return hiM.play().then(()=>hiFade($('#hi .talk')?.45:.9))}).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(!hiM||!H||hiOff.m)return;document.hidden?hiM.pause():hiM.play().catch(()=>{})});
+const hiTalk=o=>{$('#hi .hv .wl')?.classList.toggle('talk',o);if(hiM&&H&&!hiOff.m&&!hiM.paused&&hiM.currentTime)hiFade(o?.45:.9)};
+/* телефон разрешает звук только прямо во время нажатия, поэтому проигрыватель будим сразу, а запись догружаем */
+function hiWake(){if(touch.matches)try{wake1()}catch{}try{ctx??=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch{}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}}
+async function hiSay(){hush();hiTalk(false);if(!H||H.i<0||hiOff.v)return;const t=turn,i=H.i,l=HI_T[UI]?UI:'en',end=()=>{if(t===turn)hiTalk(false)};hiWake();if(HI_T[l][i+1])hiLoad(l,i+1).catch(()=>{});
+  try{const b=await hiLoad(l,i);if(t!==turn)return;
+    if(touch.matches&&el)try{await viaEl(b);if(t!==turn)return;el.onended=end;hiTalk(true);return}catch{if(t!==turn)return;el.pause()}
+    await viaCtx(b,t);if(t===turn&&node){node.onended=end;hiTalk(true)}}catch{}}
+const hiActs={hi(){shut();hiOpen(0)},hilang(b){const v=b.dataset.v;hiWake();hiMusic();hiLoad(v,0).catch(()=>{});save('prefs',{ui:v,tr:v});langs().then(()=>{if(H){H.i=0;hiDraw();hiSay()}})},hiskip:hiClose,himove(b){H.i=Math.max(0,Math.min(HI_T.en.length-1,H.i+ +b.dataset.d));hiDraw();hiSay()},hisnd(b){const k=b.dataset.k;hiOff[k]=!hiOff[k];b.setAttribute('aria-pressed',!hiOff[k]);k==='m'?hiMusic():hiSay()},hilevel(b){hiClose();go('hsk-'+b.dataset.l)}};
+let hiAsked=false;const hiFirst=()=>{if(hiAsked)return;hiAsked=true;if(hiNew()&&!S)hiOpen(-1)};
+
+/* ---------- события ---------- */
+const acts={...exActs,...rActs,...hiActs,study:()=>start(),flip(){if(S&&S.q[0]&&!S.open){S.open=true;study();autoSay(true)}},yes:()=>answer(1),no:()=>answer(0),know:()=>answer(2),again(){const m=S.miss;S=null;start(m)},settings(){if(narrow.matches)menu(false);settings()},lang(b){const f=b.dataset.f;save('prefs',{[f]:b.dataset.v});langs().then(()=>{if($('#ui-l')){settings();$(`[data-f=${f}][data-v=${prefs()[f]}]`).focus()}})},undo,quit,topics(b){const l=b.dataset.l;save('prefs',{exp:{[l]:!isOpen(l)}});nav();$(`.arr[data-l="${l}"]`).focus()},mode(b){if(!S?.q[0])return;S.dir=b.dataset.v;save('prefs',{dir:S.dir});study();$(`[data-v=${S.dir}]`).focus()},sayit:()=>S?.q[0]&&speak(S.q[0]),
+  more(){shown+=200;rows()},newdeck:()=>{if(narrow.matches)menu(false);deckForm()},editdeck:()=>deckForm(decks().find(d=>d.id===cur)),addword:addForm,shut,
+  deldeck(){const id=cur,n=nameOf(id);save(id,{gone:true});shut();go('hsk-1');say(tx('Раздел «'+n+'» удалён. ','“'+n+'” was deleted. ',{fr:'La section « '+n+' » a été supprimée. ',ko:'‘'+n+'’ 단어장을 삭제했습니다. '}),()=>{save(id,{gone:false});go(id)})},
+  delword(b){const h=b.dataset.h,id=cur,o=view(id).words[h];save(id,{words:{[h]:null}});shut();draw();say(tx('Слово '+(o.h||h)+' убрано. ',(o.h||h)+' was removed. ',{fr:(o.h||h)+' a été retiré. ',ko:(o.h||h)+': 단어를 뺐습니다. '}),()=>{save(id,{words:{[h]:o}});draw()})}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-act],[data-say],[data-word],[data-chk],[data-read]');if(!b)return;
+  if(b.dataset.read){hush();robot(b.dataset.read);return}
+  if(b.dataset.go)go(b.dataset.go);else if(b.dataset.say)speak(listOf(cur).find(w=>w.k===b.dataset.k)||byHan.get(b.dataset.say)||{h:b.dataset.say,k:b.dataset.say});else if(b.dataset.chk)tick(b.dataset.chk);else if(b.dataset.word)wordForm(b.dataset.word);else acts[b.dataset.act](b,e)});
+document.addEventListener('input',e=>{if(e.target.id==='find'){find=e.target.value;shown=100;rows()}});
+document.addEventListener('change',e=>{if(e.target.id==='n'){save('prefs',{n:+e.target.value});page()}if(e.target.id==='en'){save('prefs',{en:+e.target.value});page()}if(e.target.id==='dir')save('prefs',{dir:e.target.value});if(e.target.id==='snd')save('prefs',{snd:e.target.value})});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.code;
+  if(H){const d=k==='ArrowRight'?1:k==='ArrowLeft'?-1:0;if(d&&H.i>=0){e.preventDefault();$(`#hi [data-act=himove][data-d="${d}"]`)?.click()}else if(k==='Escape'&&H.i>=0)hiClose();return}
+  if($('#big').open){if(big.i&&(k==='ArrowLeft'||k==='ArrowRight')){e.preventDefault();turnCard(k==='ArrowLeft'?-1:1)}return}
+  if(!S){if(k==='Escape'&&narrow.matches&&menuOn()&&!document.querySelector('dialog[open]'))menu(false);return}if(S.ex)return exKey(e,k);
+  if(k==='Space'||k==='Enter'){if(e.target.closest?.('button')&&(!S.q[0]||k==='Enter'))return;e.preventDefault();if(S.q[0]&&!S.open)acts.flip()}
+  else if(k==='Digit1'||k==='Numpad1'||k==='ArrowLeft')answer(0);else if(k==='Digit2'||k==='Numpad2'||k==='ArrowRight')answer(1);else if(k==='Digit3'||k==='Numpad3')answer(2);
+  else if(k==='KeyS'){if(S.dir!=='ru'||S.open)acts.sayit()}else if(k==='KeyZ')undo();else if(k==='Escape')quit()});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==cur&&(/^hsk-/.test(h)||isKeys(h)||decks().some(d=>d.id===baseOf(h))))go(h)});
+
+async function boot(d){
+  try{const r=await fetch('words.json');if(!r.ok)throw 0;words=(await r.json()).map(([l,h,p,r,k])=>({l,h,p,r,en:r,k:k||h}));for(const w of words)byKey.set(w.k,w);for(const w of words)if(!byHan.has(w.h))byHan.set(w.h,w);
+    /* главы учебников: {l:уровень, n:номер, t:название, w:[слово | [слово,пиньинь,перевод]]} */
+    const key=byKey,c=await fetch('chapters.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
+    chapters=c.map(x=>({...x,words:x.w.map(y=>Array.isArray(y)?{h:y[0],k:y[0],p:y[1],r:y[2],en:y[2],x:1}:key.get(y)).filter(Boolean)}))}
+  catch{$('#page').innerHTML=`<h2 class="t">${tx('Слова не загрузились','The words did not load')}</h2><p class="sub">${tx('Проверьте интернет и обновите страницу.','Check your connection and reload the page.')}</p>`;return}
+  tongue();await Promise.all([loadT(UI),loadT(TR),loadW(TR)]);tongue();
+  fetch('study.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{lore=j;if(!S)draw()}).catch(()=>say(tx('Практика и грамматика не загрузились. Обновите страницу.','Practice and grammar did not load. Reload the page.')));
+  fetch('read.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{texts=j;if(!S)draw()}).catch(()=>say(tx('Тексты для чтения не загрузились. Обновите страницу.','The reading texts did not load. Reload the page.',{fr:'Les textes ne se sont pas chargés. Rechargez la page.',ko:'읽기 글을 불러오지 못했습니다. 페이지를 새로 고치세요.'})));
+  fetch('keys.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{keys=j;for(const x of j.p)for(const k of x.k)KEY.set(k.n,k);if(!S)draw()}).catch(()=>say(tx('Раздел с ключами не загрузился. Обновите страницу.','The radicals did not load. Reload the page.')));
+  const h=location.hash.slice(1);if(/^hsk-/.test(h)||isKeys(h))cur=h;if(d?.cur)cur=d.cur;
+  if(!cur.startsWith('d-')&&!isKeys(cur)&&!listOf(baseOf(cur)).length)cur='hsk-'+words[0].l;
+  const want=/^d-/.test(h)?h:cur.startsWith('d-')?cur:null;if(want)cur='hsk-'+words[0].l;
+  if(d?.S?.log&&'yes'in d.S){S=d.S;study()}
+  draw();
+  await connect();
+  if(want){const t=setInterval(()=>{if(decks().some(x=>x.id===baseOf(want))){clearInterval(t);if(!S)go(want)}},200);setTimeout(()=>clearInterval(t),10000)}
+  if(d?.bulk&&decks().some(x=>x.id===cur)){addForm();$('#bulk').value=d.bulk}
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({cur,S,bulk:$('#bulk')?.value||''}));
+hot?.ready?hot.ready(d=>boot(d||{})):boot(hot?.data||{});
+}
+</script></body></html>

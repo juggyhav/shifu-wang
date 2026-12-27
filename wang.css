@@ -1,0 +1,58 @@
+/* Персонаж 王老: двигаются только сдвиг, поворот, размер и прозрачность */
+.wl{position:relative;--sp:cubic-bezier(.3,1.5,.5,1)}
+.wl svg{display:block;width:100%;height:auto;overflow:visible}.wl svg *{transform-box:view-box}
+.wl .f,.wl .h{opacity:0;transition:opacity .16s ease}
+.wl[data-s=calm] .f-calm,.wl[data-s=calm] .h-calm,.wl[data-s=ok] .f-ok,.wl[data-s=ok] .h-ok,.wl[data-s=no] .f-no,.wl[data-s=no] .h-no{opacity:1}
+.w-head{transform-origin:120px 130px;transition:transform .5s var(--sp)}
+.wl[data-s=ok] .w-head{transform:translateY(-4px) scale(.88,1.13)}
+.wl[data-s=no] .w-head{transform:translateY(5px) rotate(15deg) scale(.85,1.28)}
+.w-robe{transform-origin:120px 140px;transition:transform .35s ease,opacity .25s ease}.wl:not([data-s=calm]) .w-robe{transform:scale(.8);opacity:0}
+.w-pop{transform:scale(.05);opacity:0;transition:transform .2s ease-in,opacity .12s ease .1s}.wl svg .w-pop{transform-box:fill-box;transform-origin:100% 50%}
+.wl[data-s=no] .w-pop{transform:none;opacity:1;transition:transform .5s var(--sp) calc(var(--i)*60ms),opacity .08s}
+.w-pray{transform-origin:120px 254px;transition:transform .35s ease}.wl:not([data-s=calm]) .w-pray{transform:translateY(16px) scale(.7)}
+.w-thumb{transform-origin:34px 200px;transform:translate(30px,40px) rotate(-50deg) scale(.4);transition:transform .5s var(--sp)}.wl[data-s=ok] .w-thumb{transform:none}
+.w-palm{transform-origin:206px 190px;transform:translate(-30px,20px) scale(.3);transition:transform .5s var(--sp)}.wl[data-s=no] .w-palm{transform:translate(14px,-6px)}
+.w-sh{opacity:.14;transform-origin:120px 279px}
+.w-hat{transform-origin:120px 100px;transition:transform .45s var(--sp)}.wl[data-s=no] .w-hat{transform:translateY(-14px) rotate(5deg)}
+.w-br{transform-origin:190px 152px}.w-m{transform-origin:120px 155px}.w-lh{transform-origin:70px 118px}.w-foot{transform-origin:206px 110px}.w-arm{transform-origin:112px 88px}.w-body{transform-origin:140px 126px}.w-mouth{transform-origin:120px 146px}.w-eye{transform-origin:120px 130px}
+/* места в приложении */
+/* лежит на чёрной линии рисунка под заголовком; ширину под свободное место подбирает wFit в index.html */
+#wang-n{position:absolute;z-index:1;width:190px;left:max(clamp(16px,4vw,56px),calc((100% - 1080px)/2));top:calc(var(--sh) - 3px);transform:translateY(-94.500%);cursor:pointer}
+#wang-m{display:none}
+#wang-s{position:fixed;z-index:6;pointer-events:none;width:168px;left:max(14px,calc(50vw - 638px));top:calc(50vh - 128px);opacity:0;visibility:hidden}#wang-s.on{opacity:1;visibility:visible}
+.wi{width:62px;flex:none;margin:-8px 0 -10px auto}#dlg .wi{position:absolute;right:20px;top:12px;width:64px;margin:0}#dlg h2{padding-right:76px}
+@media(min-width:761px) and (max-width:1249px){#study .ex,#study #cardBox{width:calc(100% - 178px);margin-left:178px}#wang-s{left:16px}}
+@media(max-width:760px){#wang-n{display:none}#wang-m{display:block;position:absolute;z-index:1;width:78px;left:12px;top:92px;cursor:pointer}#wang-m .wq{font-size:19px;padding:3px 11px 4px;border-width:2px;border-radius:13px}
+ #wang-s{width:88px;left:calc(50vw - 56px);top:62px}#wang-s .wq{font-size:21px;padding:3px 12px 5px}#study .ex{align-self:start;padding-top:98px}#wang-s.cards{width:62px;left:8px;top:126px}}
+@media(max-height:560px) and (max-width:760px){#wang-s{display:none}#study .ex{padding-top:16px}}
+/* облако со словами */
+.wq{position:absolute;z-index:1;background:#fff;border:2.5px solid var(--red);border-radius:16px;padding:5px 15px 7px;font:700 25px/1.2 var(--han);color:var(--ink);white-space:nowrap;opacity:0;transform:scale(.3);visibility:hidden;transition:opacity .16s ease,transform .2s ease,visibility .2s}
+.wq::after{content:"";position:absolute;width:12px;height:12px;background:#fff;border:solid var(--red);border-width:0 2.5px 2.5px 0}
+.wq.on{opacity:1;transform:none;visibility:visible;transition:none}
+.float .wq{left:76%;top:1%;transform-origin:-10% 130%}.float .wq::after{left:7px;bottom:-9px;transform:rotate(62deg) skew(20deg,20deg)}
+.lie .wq{left:47%;top:0;font-size:22px;padding:3px 13px 5px;transform-origin:-10% 100%}.lie .wq::after{left:-8.500px;top:18px;transform:rotate(135deg)}
+@media(prefers-reduced-motion:no-preference){
+#wang-s{transition:opacity .3s ease,visibility .3s}
+.wq.on{animation:wpop .42s cubic-bezier(.3,1.6,.5,1)}
+.w-fl{animation:wfloat 2.7s ease-in-out infinite alternate}.w-sh{animation:wshade 2.7s ease-in-out infinite alternate}
+.w-br{animation:wbraid 2.3s ease-in-out infinite alternate}.w-m.l{animation:wm 2s ease-in-out infinite alternate}.w-m.r{animation:wm 2s ease-in-out infinite alternate-reverse}
+.w-eye{animation:wblink 5.2s ease-in-out infinite}
+.lie .w-lh{animation:wnod 3.2s ease-in-out infinite alternate}.w-foot{animation:wfoot 1.500s ease-in-out infinite alternate}.w-body{animation:wbreath 2.6s ease-in-out infinite alternate}.w-arm{animation:warm 3.4s ease-in-out infinite alternate}
+.wl[data-s=ok] .w-fl{animation:whop .62s cubic-bezier(.3,.6,.4,1) 2,wfloat 2.7s ease-in-out 1.24s infinite alternate}
+.wl[data-s=no] .w-fl{animation:wshake .42s linear,wfloat 2.7s ease-in-out .42s infinite alternate}
+.wl[data-s=no] .w-mouth{animation:wyell .5s ease-in-out infinite alternate}
+.still .wl *{animation-play-state:paused!important}
+}
+@keyframes wpop{from{opacity:0;transform:scale(.3)}}
+@keyframes wfloat{from{transform:translateY(5px)}to{transform:translateY(-9px)}}
+@keyframes wshade{from{transform:scale(1.05);opacity:.18}to{transform:scale(.78);opacity:.09}}
+@keyframes wbraid{from{transform:rotate(-5deg)}to{transform:rotate(8deg)}}
+@keyframes wm{from{transform:rotate(-1.600deg)}to{transform:rotate(1.800deg)}}
+@keyframes wblink{0%,88%,100%{transform:none}93%{transform:translateY(-4px)}}
+@keyframes whop{0%,100%{transform:translateY(5px)}45%{transform:translateY(-22px)}}
+@keyframes wshake{0%,100%{transform:translate(0,5px)}20%{transform:translate(-7px,3px)}40%{transform:translate(7px,4px)}60%{transform:translate(-5px,3px)}80%{transform:translate(4px,4px)}}
+@keyframes wyell{from{transform:scale(1)}to{transform:scale(1.06,1.1)}}
+@keyframes wnod{from{transform:rotate(-1.500deg)}to{transform:rotate(3deg)}}
+@keyframes wfoot{from{transform:rotate(-6deg)}to{transform:rotate(9deg)}}
+@keyframes wbreath{to{transform:scale(1.008,1.035)}}
+@keyframes warm{to{transform:rotate(3deg)}}

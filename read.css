@@ -1,0 +1,40 @@
+/* раздел «Чтение»: список текстов и страница одного текста */
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.rlist button{display:grid;grid-template-columns:42px minmax(0,1fr) 26px;gap:2px 14px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:14px;background:#fff;padding:14px 16px;width:100%;height:100%;align-content:center}
+.rlist button:hover{border-color:var(--red)}
+.rlist b{grid-row:span 3;width:42px;height:42px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:700 19px var(--cond)}
+.rlist .han{font-size:26px;line-height:1.25}.rlist .tt{grid-column:2;line-height:1.3}.rlist small{grid-column:2;color:var(--mute);font-size:14px}
+.rlist .ck{grid-column:3;grid-row:1/4;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center}.rlist .ck svg{width:16px}
+.rback{margin:0 0 10px -10px;color:var(--red);font-weight:600;display:inline-flex;align-items:center;gap:4px;padding:8px 12px}.rback:hover{background:var(--tint)}.rback svg{width:20px;transform:rotate(90deg)}
+.rt{font:700 28px/1.75 var(--han);max-width:880px}
+.rt p{margin:0 0 .55em}
+.rt .s{border-radius:8px;transition:background .25s ease;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.rt .s.on{background:#fbe0dc}
+.rt .n{white-space:nowrap}
+.rt button{font:inherit;color:inherit;padding:0 1px;min-height:0;border-radius:6px;display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;line-height:1.5;transition:background .15s ease,color .15s ease}
+@media(hover:hover){.rt button:hover{background:var(--tint)}}.rt button.on{background:var(--red);color:#fff}.rt button.on small{color:#fff}
+.rt small{display:none;font:500 15px/1.1 var(--pin);color:var(--red);white-space:nowrap}
+.rt em{display:none;font:400 17px/1.45 "Fira Sans",sans-serif;color:var(--mute);white-space:normal;padding:0 1px}
+.rt.py{line-height:1.5}.rt.py small{display:block}.rt.py button{padding:3px 3px 0;line-height:1.3}
+.rt.tr .s{display:block;margin:0 0 .5em;padding:2px 6px;margin-left:-6px}.rt.tr em{display:block}
+.rend{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 26px}.rend .pri svg,.rend .sec svg{width:18px;vertical-align:-3px;margin-right:6px}
+.rdock{position:sticky;bottom:-50px;z-index:3;max-width:880px;background:#fff;border:2px solid var(--red);border-radius:16px;padding:8px;box-shadow:0 14px 0 #fff,0 -6px 22px #1b1d2214}
+.rdock .pl{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:8px;align-items:center}
+.rdock .pl button{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}.rdock .pl .pri{min-width:134px;padding:10px 16px}.rdock .pl svg{width:20px;height:20px;flex:none}
+.rdock .sec{border-color:var(--line);color:var(--ink)}.rdock .sec:hover{border-color:var(--red)}.rdock .sec[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.rw{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:6px 6px 12px 10px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.rw .wd{display:flex;align-items:center;gap:6px}.rw .wd .han{font-size:38px;line-height:1.2;white-space:nowrap}
+.rw .ds{line-height:1.35}.rw .ds .pin{color:var(--red);font-weight:500;font-size:19px;display:block}
+.rw .ac{display:flex;gap:4px;align-items:center}
+.rw .ph{grid-column:1/-1;display:flex;align-items:center;gap:4px;color:var(--mute);line-height:1.35;margin-left:-8px}
+.rw .ico{color:var(--red)}
+@media(prefers-reduced-motion:no-preference){.rt.py small,.rt.tr em,.rw{animation:fade .28s ease}}
+@media(max-width:760px){
+.rlist{grid-template-columns:minmax(0,1fr)}
+.rt{font-size:25px}.rt small{font-size:13.5px}.rt em{font-size:16px}
+.rdock{padding:6px;border-radius:14px}.rdock .pl{gap:6px;grid-template-columns:1fr auto auto auto}.rdock .pl i{display:none}.rdock .pl .pri{min-width:0;padding:8px 10px}.rdock .pl .sec{padding:8px 9px;font-size:15px}
+.rw{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:2px 2px 8px 6px}.rw .wd{grid-column:1}.rw .wd .han{font-size:31px;white-space:normal}.rw .ac{grid-column:2;grid-row:1}.rw .ds{grid-column:1/-1}.rw .ds .pin{display:inline;margin-right:8px}
+}
+@media(max-width:420px){.rdock .pl .pri span{display:none}.rdock .pl .pri{padding:8px 14px}}
+@media(max-height:480px){.rw .ph{display:none}.rw{margin-bottom:4px;padding-bottom:4px}}
+.rh{transition:color .25s ease}.rh.on{color:var(--red)}
